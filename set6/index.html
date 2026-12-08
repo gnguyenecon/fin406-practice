@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>FIN 406 &middot; Quiz 6 Practice Set</title>
+<style>
+  :root{
+    --navy:#1E407C; --navy-dk:#001E44; --ink:#1a1a1a; --muted:#5a6472;
+    --line:#d7dce3; --bg:#f6f7f9; --card:#fff;
+    --ok:#1b6e3c; --ok-bg:#e8f5ec; --bad:#9b1c1c; --bad-bg:#fdeaea;
+    --warn:#8a5a00; --warn-bg:#fff5e0;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:1rem/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+  .wrap{max-width:880px;margin:0 auto;padding:24px 18px 64px}
+  header.top{background:var(--navy);color:#fff;border-radius:10px;padding:22px 24px;margin-bottom:18px}
+  header.top h1{margin:0 0 4px;font-size:1.5rem}
+  header.top .sub{opacity:.92;font-size:.95rem}
+  header.top .dates{margin-top:12px;font-size:.9rem;opacity:.95;
+       border-top:1px solid rgba(255,255,255,.28);padding-top:10px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;
+         padding:18px 20px;margin-bottom:18px}
+  .panel h2{margin:0 0 8px;font-size:1.05rem;color:var(--navy-dk)}
+  ul.tight{margin:.4rem 0 .2rem;padding-left:1.15rem}
+  ul.tight li{margin:.25rem 0}
+  code.u{background:#eef1f6;padding:1px 6px;border-radius:4px;font-size:.92em}
+
+  .scorebar{position:sticky;top:0;z-index:5;background:var(--card);border:1px solid var(--line);
+       border-radius:10px;padding:10px 16px;margin-bottom:18px;display:flex;align-items:center;
+       gap:14px;flex-wrap:wrap;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+  .track{flex:1 1 180px;height:8px;background:#e6e9ee;border-radius:99px;overflow:hidden;min-width:140px}
+  .fill{height:100%;width:0;background:var(--navy);transition:width .3s}
+
+  .q{background:var(--card);border:1px solid var(--line);border-radius:10px;
+     padding:18px 20px;margin-bottom:16px}
+  .q > header{display:flex;align-items:baseline;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+  .qn{font-weight:700;color:var(--navy);font-size:1.02rem}
+  .tag{font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);
+       border:1px solid var(--line);border-radius:99px;padding:2px 9px}
+  .stem{margin:0 0 4px}
+  .req{font-weight:700;color:var(--navy-dk);margin:14px 0 2px}
+
+  table.data{border-collapse:collapse;margin:10px 0 6px;font-size:1rem}
+  table.data th,table.data td{border:1px solid var(--line);padding:5px 12px;text-align:right}
+  table.data th{background:#eef1f6;text-align:center}
+  table.data td:first-child,table.data th:first-child{text-align:left}
+
+  .part{margin:12px 0 0;padding-left:2px}
+  .part.concept{margin-top:16px;padding:12px 14px;background:#f2f6fb;
+       border:1px solid #cfdcec;border-left:4px solid var(--navy);border-radius:6px}
+  .concept-k{color:var(--navy);letter-spacing:.02em}
+  .part .ask{margin:0 0 6px}
+  .part .ask .k{font-weight:700}
+  .note{font-size:1rem;color:#a03;margin:.15rem 0 .4rem}
+  .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:5px 0}
+  .row label.cap{font-size:1rem;color:var(--muted);min-width:250px}
+  .row input[type=text]{width:130px;padding:7px 9px;font-size:1rem;font-family:inherit;
+       border:1.5px solid var(--line);border-radius:6px;background:#fff;text-align:right}
+  .row input:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(30,64,124,.13)}
+  .row .unit{font-size:.92rem;color:var(--muted)}
+  .row.ok input{border-color:var(--ok);background:var(--ok-bg)}
+  .row.bad input{border-color:var(--bad);background:var(--bad-bg)}
+  .yn{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+  .yn label{font-size:1rem;display:flex;gap:5px;align-items:center;cursor:pointer}
+  .mc{display:flex;flex-direction:column;gap:5px;margin-top:4px}
+  .mc label{font-size:1rem;display:flex;gap:8px;align-items:flex-start;cursor:pointer;
+       padding:5px 8px;border-radius:5px}
+  .mc label:hover{background:#f2f6fb}
+  .mc.ok{outline:2px solid var(--ok);outline-offset:3px;border-radius:6px}
+  .mc.bad{outline:2px solid var(--bad);outline-offset:3px;border-radius:6px}
+
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  button{font:inherit;font-size:.92rem;padding:7px 14px;border-radius:6px;
+         border:1.5px solid var(--navy);background:var(--navy);color:#fff;cursor:pointer}
+  button.ghost{background:#fff;color:var(--navy)}
+  button:hover{filter:brightness(1.08)}
+  button:focus-visible{outline:3px solid rgba(30,64,124,.35);outline-offset:2px}
+
+  .fb{margin-top:12px;padding:11px 14px;border-radius:8px;font-size:1rem;display:none}
+  .fb.show{display:block}
+  .fb.ok{background:var(--ok-bg);border:1px solid #b9dfc7;color:var(--ok)}
+  .fb.bad{background:var(--bad-bg);border:1px solid #f0c2c2;color:var(--bad)}
+  .fb.warn{background:var(--warn-bg);border:1px solid #f0dcae;color:var(--warn)}
+  .fb.hint{background:#eef1f6;border:1px solid var(--line);color:var(--ink)}
+
+  .sol{display:none;margin-top:12px;padding:14px 16px;background:#fbfcfd;border:1px solid var(--line);
+       border-left:4px solid var(--navy);border-radius:6px;font-size:1rem}
+  .sol.show{display:block}
+  .sol h4{margin:0 0 8px;font-size:1rem;color:var(--navy-dk)}
+  .sol p{margin:.4rem 0}
+  .sol .ans{color:var(--navy-dk)}
+  .sol .lbl{font-weight:700}
+
+  footer.foot{color:var(--muted);font-size:.87rem;text-align:center;margin-top:26px}
+
+  @media (max-width:560px){
+    table.data th,table.data td{padding:4px 7px}
+    .row label.cap{min-width:0}
+  }
+
+  @media print{
+    body{background:#fff}
+    .btns,.scorebar{display:none}
+    .sol{display:block}
+    .q{break-inside:avoid;border-color:#999}
+    header.top{background:#fff;color:#000;border:1px solid #000}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <h1>FIN 406 &middot; Quiz 6 Practice Set</h1>
+  <div class="sub">Option payoff, profit and break-even &middot; Intrinsic and time value &middot; The binomial model &middot; American options &middot; Black-Scholes</div>
+  <div class="dates">Material cutoff: Tuesday 8 December &nbsp;|&nbsp; Quiz 6: Thursday 10 December</div>
+</header>
+
+<div class="panel">
+  <h2>How to use this set</h2>
+  <p>Work each problem on paper with your financial calculator, then type your answers and press
+     <b>Check</b>.</p>
+  <p><b>New numbers</b> regenerates a problem with different values. <b>Explanation</b> shows the
+     full working for the numbers currently on screen.</p>
+  <p>The shaded <b>Concept check</b> at the end of a problem is to help improve your conceptual understanding of the problem.</p>
+  <p>If you spot an error in any of the solutions, please email me (gxn13@psu.edu) as soon as possible and include a screenshot. The numbers change every time a problem is regenerated, so without one I cannot see the version you were looking at.</p>
+  <h2 style="margin-top:14px">Before you start</h2>
+  <ul class="tight">
+    <li>Unless a question says <i>contract</i>, every answer is for an option on a single share.</li>
+    <li>One contract covers 100 shares. Questions that ask about a contract say so explicitly.</li>
+    <li>Hedge ratios, d&#8321;, d&#8322; and N(d) are plain numbers, to 4 decimal places.</li>
+    <li>Negative answers may be typed either way: <code class="u">-5.85</code> or <code class="u">(5.85)</code>.</li>
+    <li>Do not round intermediate calculations. Round each final answer as the question asks.</li>
+  </ul>
+</div>
+
+<div class="scorebar">
+  Progress
+  <div class="track"><div class="fill" id="fill"></div></div>
+  <span id="scoretext"></span>
+  <button class="ghost" id="resetall" style="margin-left:auto">Reset all</button>
+</div>
+
+<div id="quiz"></div>
+
+<footer class="foot">
+  FIN 406: Security Analysis and Portfolio Management &middot; Prof. Nguyen &middot; Fall 2026
+</footer>
+</div>
+
+<script>
+/* =================== helpers =================== */
+const ri   = (a,b) => Math.floor(Math.random()*(b-a+1))+a;
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const d1   = x => (Math.round(x*10)/10).toFixed(1);
+const d2   = x => (Math.round(x*100)/100).toFixed(2);
+const d4   = x => (Math.round(x*10000)/10000).toFixed(4);
+const pc   = x => d2(x)+'%';
+const shuffle = a => a.map(v=>[Math.random(),v]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+/* True when x is an exact whole number of cents, so a figure printed to 2dp is
+   the same figure the page computed with. */
+const isCents = x => Math.abs(x*100 - Math.round(x*100)) < 1e-9;
+/* Print a factor exactly, with no trailing zeros: 2 -> "2", 0.625 -> "0.625".
+   toFixed(2) must never be used for an up/down factor — it printed 0.625 as
+   "0.63" and the page then computed the tree from 0.625, so the figures on
+   screen did not add up. Caught by run_checks.mjs on 7 Dec 2026. */
+const fac = x => String(Number(x.toFixed(6)));
+
+/* part = {key,label,unit,ans,tol}              numeric
+        | {key,type:'yesno',ansYes,...}         two-way choice
+        | {key,type:'mc',options:[],ansIdx}     multiple choice                     */
+const PROBLEMS = [
+/* 1 — payoff and profit from an option price table -------------------- */
+function payoffAndProfit(){
+  const S0 = pick([84,96,108,120,132,140]);
+  const step = pick([4,5,6,8]);
+  const X1 = S0 - step, X2 = S0 + step;
+  const sig = pick([0.28,0.32,0.36,0.4]);
+  const r = pick([0.02,0.03,0.04]);
+  const T = pick([0.25,0.5]);
+  const c1 = r2(bsCall(S0,X1,r,0,sig,T)), p1 = r2(bsPut(S0,X1,r,0,sig,T));
+  const c2 = r2(bsCall(S0,X2,r,0,sig,T)), p2 = r2(bsPut(S0,X2,r,0,sig,T));
+  const ST = S0 + pick([-14,-10,-6,6,10,14]);
+  const payC1 = Math.max(ST-X1,0), payP2 = Math.max(X2-ST,0), payC2 = Math.max(ST-X2,0);
+  return {
+    tag:'Payoff and profit',
+    stem:`The table lists prices for options on Calderon Robotics, which is currently trading at
+          $${money(S0)}. All the options expire on the same date.
+      <table class="data">
+        <tr><th>Strike</th><th>Call</th><th>Put</th></tr>
+        <tr><td>$${money(X1)}</td><td>$${money(c1)}</td><td>$${money(p1)}</td></tr>
+        <tr><td>$${money(X2)}</td><td>$${money(c2)}</td><td>$${money(p2)}</td></tr>
+      </table>
+      Suppose the share price on the expiration date turns out to be $${money(ST)}. Each answer below
+      is for an option on a single share.`,
+    parts:[
+      {key:'a-1', ask:`What is the payoff on the call struck at $${money(X1)}?`,
+       note:'Round your answer to 2 decimal places.',
+       label:'Payoff', unit:'$', ans:payC1, tol:0.01},
+      {key:'a-2', ask:'What is the profit or loss on that position?',
+       note:'Indicate a loss with a minus sign. Round your answer to 2 decimal places.',
+       label:'Profit or loss', unit:'$', ans:payC1-c1, tol:0.01},
+      {key:'b-1', ask:`What is the payoff on the call struck at $${money(X2)}?`,
+       note:'Round your answer to 2 decimal places.',
+       label:'Payoff', unit:'$', ans:payC2, tol:0.01},
+      {key:'b-2', ask:'What is the profit or loss on that position?',
+       note:'Indicate a loss with a minus sign. Round your answer to 2 decimal places.',
+       label:'Profit or loss', unit:'$', ans:payC2-c2, tol:0.01},
+      {key:'c-1', ask:`What is the payoff on the put struck at $${money(X2)}?`,
+       note:'Round your answer to 2 decimal places.',
+       label:'Payoff', unit:'$', ans:payP2, tol:0.01},
+      {key:'c-2', ask:'What is the profit or loss on that position?',
+       note:'Indicate a loss with a minus sign. Round your answer to 2 decimal places.',
+       label:'Profit or loss', unit:'$', ans:payP2-p2, tol:0.01}
+    ],
+    explain:[
+      `Keep the two ideas apart. The <b>payoff</b> is what the option is worth at expiration and can
+       never be negative. The <b>profit</b> subtracts what you paid for it, and often is negative.`,
+      `A call pays max(S<sub>T</sub> &minus; X, 0); a put pays max(X &minus; S<sub>T</sub>, 0).`,
+      `<span class="lbl">a.</span> Call at $${money(X1)}: payoff = max($${money(ST)} &minus;
+       $${money(X1)}, 0) = <span class="ans">$${money(payC1)}</span>. Profit = $${money(payC1)}
+       &minus; $${money(c1)} = <span class="ans">$${money(payC1-c1)}</span>`,
+      `<span class="lbl">b.</span> Call at $${money(X2)}: payoff = max($${money(ST)} &minus;
+       $${money(X2)}, 0) = <span class="ans">$${money(payC2)}</span>. Profit = $${money(payC2)}
+       &minus; $${money(c2)} = <span class="ans">$${money(payC2-c2)}</span>`,
+      `<span class="lbl">c.</span> Put at $${money(X2)}: payoff = max($${money(X2)} &minus;
+       $${money(ST)}, 0) = <span class="ans">$${money(payP2)}</span>. Profit = $${money(payP2)}
+       &minus; $${money(p2)} = <span class="ans">$${money(payP2-p2)}</span>`,
+      `${payC2===0
+        ? `Notice that the $${money(X2)} call expired worthless. You would not exercise it: buying at
+           $${money(X2)} when the market offers $${money(ST)} makes no sense. The loss is capped at
+           the premium, which is the defining feature of a long option position.`
+        : `Notice that the $${money(X2)} call finished in the money${payC2-c2<0
+            ? ` and you still lost money on it. A positive payoff does not mean a profit &mdash; the
+                payoff has to clear the premium first. You would still exercise it, because
+                $${money(payC2)} recovered is better than nothing.`
+            : `, and comfortably enough to cover the premium.`}`}`
+    ]
+  };
+},
+
+/* 2 — the writer’s side: moneyness, break-even, one contract ---------- */
+function writerSide(){
+  const S0   = pick([48,56,64,72,85,96]);
+  const step = pick([4,5,6,8]);
+  const high = pick([true,false]);
+  const X    = high ? S0 + step : S0 - step;
+  const sig  = pick([0.28,0.32,0.36,0.40]);
+  const r    = pick([0.02,0.03,0.04]);
+  const T    = pick([0.25,0.5]);
+  const c    = r2(bsCall(S0,X,r,0,sig,T));
+  const p    = r2(bsPut (S0,X,r,0,sig,T));
+  const ST   = X + pick([-8,-4,2,6,10,14]);
+  const callPay = Math.max(ST-X,0);
+  const wProfit = (c - callPay)*100;
+  const mon  = ['in the money','at the money','out of the money'];
+  const aC = shuffle(mon.map(m=>[m, m===(high?'out of the money':'in the money')]));
+  const aP = shuffle(mon.map(m=>[m, m===(high?'in the money':'out of the money')]));
+  return {
+    tag:'The writer’s side',
+    stem:`Wrenfield Motors is trading at $${money(S0)}. A call option struck at $${money(X)} is
+          quoted at $${money(c)} and a put option struck at $${money(X)} is quoted at
+          $${money(p)}. Both expire on the same date. Premiums are quoted per share, and one
+          contract covers 100 shares.`,
+    parts:[
+      {key:'a-1', ask:`Right now, is the $${money(X)} call in the money, at the money, or out of the money?`,
+       type:'mc', options:aC.map(o=>o[0]), ansIdx:aC.findIndex(o=>o[1])},
+      {key:'a-2', ask:`And the $${money(X)} put?`,
+       type:'mc', options:aP.map(o=>o[0]), ansIdx:aP.findIndex(o=>o[1])},
+      {key:'b-1', ask:'What is the break-even stock price for the buyer of the call?',
+       note:'Round your answer to 2 decimal places.',
+       label:'Break-even', unit:'$', ans:X+c, tol:0.01},
+      {key:'b-2', ask:'What is the break-even stock price for the buyer of the put?',
+       note:'Round your answer to 2 decimal places.',
+       label:'Break-even', unit:'$', ans:X-p, tol:0.01},
+      {key:'c', ask:`You <b>write</b> one call contract. What is your profit if Wrenfield Motors
+              finishes at $${money(ST)} on the expiration date?`,
+       note:'Indicate a loss with a minus sign. Round your answer to 2 decimal places.',
+       label:'Profit', unit:'$', ans:wProfit, tol:0.01},
+      {key:'d', ask:'What is the most you could make from writing that call contract?',
+       note:'Round your answer to 2 decimal places.',
+       label:'Maximum profit', unit:'$', ans:c*100, tol:0.01}
+    ],
+    explain:[
+      `<span class="lbl">a.</span> Moneyness asks only whether exercising right now would pay
+       anything &mdash; the premium does not enter. A call is in the money when S &gt; X, a put when
+       S &lt; X.`,
+      `With the stock at $${money(S0)} and a strike of $${money(X)}, the call is
+       <span class="ans">${high?'out of the money':'in the money'}</span> and the put is
+       <span class="ans">${high?'in the money':'out of the money'}</span>.`,
+      `<span class="lbl">b.</span> Break-even is where the payoff exactly covers the premium:`,
+      `Call: X + premium = $${money(X)} + $${money(c)} = <span class="ans">$${money(X+c)}</span>
+       &nbsp;&nbsp; Put: X &minus; premium = $${money(X)} &minus; $${money(p)} =
+       <span class="ans">$${money(X-p)}</span>`,
+      `The buyer and the writer break even at the same price. One side&rsquo;s gain is the
+       other&rsquo;s loss, so the two profit lines are mirror images and they cross the axis
+       together.`,
+      `<span class="lbl">c.</span> The writer collects the premium up front and then owes the
+       payoff, so the writer&rsquo;s profit is the buyer&rsquo;s profit with the sign reversed:`,
+      `Profit per share = premium &minus; payoff = $${money(c)} &minus; max($${money(ST)} &minus;
+       $${money(X)}, 0) = $${money(c)} &minus; $${money(callPay)} = $${money(c-callPay)}`,
+      `Per contract: $${money(c-callPay)} &times; 100 = <span class="ans">$${money(wProfit)}</span>`,
+      `${callPay===0
+        ? `The call finished out of the money, so it was never exercised and the writer simply keeps
+           the premium.`
+        : `The call finished in the money, so the writer had to deliver. ${c-callPay>=0
+            ? `The payoff of $${money(callPay)} was still smaller than the $${money(c)} premium
+               collected, so the position made money anyway.`
+            : `The payoff of $${money(callPay)} exceeded the $${money(c)} premium collected, so the
+               position lost money.`}`}`,
+      `<span class="lbl">d.</span> The best case for a writer is that the option expires worthless.
+       Nothing is owed and the whole premium is kept:`,
+      `$${money(c)} &times; 100 = <span class="ans">$${money(c*100)}</span>`,
+      `Notice how lopsided writing is. The most the writer can make is the premium, which is fixed
+       and known today; the most the writer can lose has no bound, because a share price has no
+       ceiling. The buyer faces exactly the reverse.`
+    ]
+  };
+},
+/* 3 — intrinsic value and time value --------------------------------- */
+function intrinsicTime(){
+  const S0 = pick([44,52,58,63,71,80]);
+  const gap = pick([3,4,5,6]);
+  const Xc = S0 - gap;                       // call in the money
+  const Xp = S0 + gap;                       // put in the money
+  const sig = pick([0.3,0.35,0.4]), r = pick([0.02,0.03,0.04]), T = pick([0.25,0.5,0.75]);
+  const C = r2(bsCall(S0,Xc,r,0,sig,T)), P = r2(bsPut(S0,Xp,r,0,sig,T));
+  const ivC = Math.max(S0-Xc,0), ivP = Math.max(Xp-S0,0);
+  return {
+    tag:'Intrinsic and time value',
+    stem:`Ferngate Software is trading at $${money(S0)}. A call option on the stock with a strike
+          price of $${money(Xc)} costs $${money(C)}. A put option with a strike price of
+          $${money(Xp)} costs $${money(P)}. Both have some time left before they expire.`,
+    parts:[
+      {key:'a-1', ask:'What is the intrinsic value of the call?',
+       note:'Round your answer to 2 decimal places.',
+       label:'Intrinsic value', unit:'$', ans:ivC, tol:0.01},
+      {key:'a-2', ask:'What is its time value?',
+       note:'Round your answer to 2 decimal places.',
+       label:'Time value', unit:'$', ans:C-ivC, tol:0.01},
+      {key:'b-1', ask:'What is the intrinsic value of the put?',
+       note:'Round your answer to 2 decimal places.',
+       label:'Intrinsic value', unit:'$', ans:ivP, tol:0.01},
+      {key:'b-2', ask:'What is its time value?',
+       note:'Round your answer to 2 decimal places.',
+       label:'Time value', unit:'$', ans:P-ivP, tol:0.01},
+      {key:'c', ask:'Before expiration, the market price of an option is:',
+       type:'mc',
+       options:['Above its intrinsic value','Below its intrinsic value','Equal to its intrinsic value'],
+       ansIdx:0}
+    ],
+    explain:[
+      `An option&rsquo;s price splits into two pieces: what it would be worth if it had to be
+       exercised right now, and everything else.`,
+      `<span class="lbl">a.</span> Intrinsic value of the call = max(S<sub>0</sub> &minus; X, 0) =
+       max($${money(S0)} &minus; $${money(Xc)}, 0) = <span class="ans">$${money(ivC)}</span>`,
+      `Time value = price &minus; intrinsic value = $${money(C)} &minus; $${money(ivC)} =
+       <span class="ans">$${money(C-ivC)}</span>`,
+      `<span class="lbl">b.</span> Intrinsic value of the put = max(X &minus; S<sub>0</sub>, 0) =
+       max($${money(Xp)} &minus; $${money(S0)}, 0) = <span class="ans">$${money(ivP)}</span>`,
+      `Time value = $${money(P)} &minus; $${money(ivP)} =
+       <span class="ans">$${money(P-ivP)}</span>`,
+      `<span class="lbl">c.</span> <span class="ans">Above its intrinsic value.</span> Time value is
+       payment for the possibility that the stock moves further in your favour before expiry. Because
+       the option holder can always walk away, that possibility is worth something and is never
+       negative &mdash; so a live option always trades above intrinsic value.`,
+      `The name is a little misleading: time value is really volatility value. It shrinks to zero at
+       expiration, when there is no time left for anything to happen.`
+    ]
+  };
+},
+
+/* 4 — one-period binomial: valuing a call ----------------------------- */
+function binomialCall(){
+  let S0,u,d,X,r,Su,Sd,Cu,Cd,H,payoff,pv,C;
+  do {
+    S0 = pick([50,60,80,100,120]);
+    u  = pick([1.15,1.2,1.25,1.3]);
+    d  = pick([0.8,0.85,0.9]);
+    r  = pick([0.05,0.08,0.10]);
+    X  = Math.round(S0*pick([1.0,1.05,1.1])/5)*5;
+    Su = S0*u; Sd = S0*d;
+    Cu = Math.max(Su-X,0); Cd = Math.max(Sd-X,0);
+    H  = (Cu-Cd)/(Su-Sd);
+    payoff = H*Su - Cu;
+    pv = payoff/(1+r);
+    C  = H*S0 - pv;
+  } while (!(Cu > 0.5 && Cd === 0 && C > 0.2));
+  return {
+    tag:'Binomial call valuation',
+    stem:`Beaumont Airlines trades at $${money(S0)}. Over the next year its price will either rise by
+          a factor of ${u.toFixed(2)} or fall by a factor of ${d.toFixed(2)}, so it ends at either
+          $${money(Su)} or $${money(Sd)}. Consider a call option with an exercise price of
+          $${money(X)} expiring in one year. The risk-free rate is ${pc(r*100)} for the year.`,
+    parts:[
+      {key:'a', ask:'What is the hedge ratio of the call?',
+       note:'Do not round intermediate calculations. Round your answer to 4 decimal places.',
+       label:'Hedge ratio', unit:'', ans:H, tol:0.0001},
+      {key:'b', ask:`Form a perfectly hedged portfolio by buying that many shares and writing one
+              call. What is its payoff in one year?`,
+       note:'Do not round intermediate calculations. Round your answer to 2 decimal places.',
+       label:'Certain payoff', unit:'$', ans:payoff, tol:0.015},
+      {key:'c', ask:'What is that payoff worth today?',
+       note:'Do not round intermediate calculations. Round your answer to 2 decimal places.',
+       label:'Present value', unit:'$', ans:pv, tol:0.02},
+      {key:'d', ask:'What is the call worth today?',
+       note:'Do not round intermediate calculations. Round your answer to 2 decimal places.',
+       label:'Call value', unit:'$', ans:C, tol:0.02}
+    ],
+    explain:[
+      `The trick is to build a portfolio whose value in one year is the same whichever way the stock
+       moves. A portfolio like that is riskless, so it must be worth the present value of its certain
+       payoff discounted at the risk-free rate &mdash; and that pins down the option price.`,
+      `First the option payoffs. If the stock rises to $${money(Su)} the call is worth
+       max($${money(Su)} &minus; $${money(X)}, 0) = $${money(Cu)}. If it falls to $${money(Sd)} the
+       call is worth $${money(Cd)}.`,
+      `<span class="lbl">a.</span> The hedge ratio is the option&rsquo;s range divided by the
+       stock&rsquo;s range:`,
+      `H = (C<sub>u</sub> &minus; C<sub>d</sub>) &divide; (S<sub>u</sub> &minus; S<sub>d</sub>) =
+       ($${money(Cu)} &minus; $${money(Cd)}) &divide; ($${money(Su)} &minus; $${money(Sd)}) =
+       <span class="ans">${d4(H)}</span>`,
+      `<span class="lbl">b.</span> Hold ${d4(H)} shares and write one call:`,
+      `<table class="data">
+         <tr><th></th><th>Stock at $${money(Sd)}</th><th>Stock at $${money(Su)}</th></tr>
+         <tr><td>${d4(H)} shares</td><td>$${money(H*Sd)}</td><td>$${money(H*Su)}</td></tr>
+         <tr><td>Written call</td><td>&minus;$${money(Cd)}</td><td>&minus;$${money(Cu)}</td></tr>
+         <tr><td><b>Total</b></td><td><b>$${money(H*Sd-Cd)}</b></td><td><b>$${money(H*Su-Cu)}</b></td></tr>
+       </table>
+       The two columns match, which is the whole point: the payoff is
+       <span class="ans">$${money(payoff)}</span> whatever happens.`,
+      `<span class="lbl">c.</span> A certain payoff is discounted at the risk-free rate:
+       $${money(payoff)} &divide; ${d2(1+r)} = <span class="ans">$${money(pv)}</span>`,
+      `<span class="lbl">d.</span> The portfolio costs ${d4(H)} &times; $${money(S0)} today, less
+       whatever the written call brings in. Setting cost equal to value:`,
+      `${d4(H)} &times; $${money(S0)} &minus; C = $${money(pv)}, so
+       C = $${money(H*S0)} &minus; $${money(pv)} = <span class="ans">$${money(C)}</span>`,
+      `Notice what never entered the calculation: the probability of the stock rising, and any view
+       about its expected return. Two assets that can be combined into a riskless position must be
+       priced consistently with each other regardless of what anyone expects.`
+    ]
+  };
+},
+
+/* 5 — one-period binomial: valuing a put ------------------------------ */
+function binomialPut(){
+  let S0,u,d,X,r,Su,Sd,Pu,Pd,H,absH,payoff,pv,P;
+  do {
+    S0 = pick([50,60,80,100,120]);
+    u  = pick([1.15,1.2,1.25,1.3]);
+    d  = pick([0.8,0.85,0.9]);
+    r  = pick([0.05,0.08,0.10]);
+    X  = Math.round(S0*pick([0.95,1.0,1.05])/5)*5;
+    Su = S0*u; Sd = S0*d;
+    Pu = Math.max(X-Su,0); Pd = Math.max(X-Sd,0);
+    H  = (Pu-Pd)/(Su-Sd);
+    absH = Math.abs(H);
+    payoff = absH*Su + Pu;
+    pv = payoff/(1+r);
+    P  = pv - absH*S0;
+  } while (!(Pd > 0.5 && Pu === 0 && P > 0.2));
+  return {
+    tag:'Binomial put valuation',
+    stem:`Thistlewood Mining trades at $${money(S0)}. In one year its price will be either
+          $${money(Su)} or $${money(Sd)}. Consider a put option with an exercise price of
+          $${money(X)} expiring in one year. The risk-free rate is ${pc(r*100)} for the year.`,
+    parts:[
+      {key:'a', ask:'What is the hedge ratio of the put?',
+       note:'Indicate a negative value with a minus sign. Round your answer to 4 decimal places.',
+       label:'Hedge ratio', unit:'', ans:H, tol:0.0001},
+      {key:'b', ask:`Form a perfectly hedged portfolio by buying that many shares &mdash; the
+              absolute value &mdash; and buying one put. What is its payoff in one year?`,
+       note:'Do not round intermediate calculations. Round your answer to 2 decimal places.',
+       label:'Certain payoff', unit:'$', ans:payoff, tol:0.015},
+      {key:'c', ask:'What is that payoff worth today?',
+       note:'Do not round intermediate calculations. Round your answer to 2 decimal places.',
+       label:'Present value', unit:'$', ans:pv, tol:0.02},
+      {key:'d', ask:'What is the put worth today?',
+       note:'Do not round intermediate calculations. Round your answer to 2 decimal places.',
+       label:'Put value', unit:'$', ans:P, tol:0.02}
+    ],
+    explain:[
+      `The method is the same as for a call, but the position is different. A put moves opposite to
+       the stock, so the two are combined by holding <i>both</i> long rather than one against
+       the other.`,
+      `Payoffs first: at $${money(Su)} the put is worth max($${money(X)} &minus; $${money(Su)}, 0) =
+       $${money(Pu)}; at $${money(Sd)} it is worth $${money(Pd)}.`,
+      `<span class="lbl">a.</span> H = (P<sub>u</sub> &minus; P<sub>d</sub>) &divide;
+       (S<sub>u</sub> &minus; S<sub>d</sub>) = ($${money(Pu)} &minus; $${money(Pd)}) &divide;
+       ($${money(Su)} &minus; $${money(Sd)}) = <span class="ans">${d4(H)}</span>`,
+      `The hedge ratio is negative, and it should be: a put gains value exactly when the stock loses
+       it. That is why the hedge is built from ${d4(absH)} shares held alongside one long put rather
+       than against a written one.`,
+      `<span class="lbl">b.</span> <table class="data">
+         <tr><th></th><th>Stock at $${money(Sd)}</th><th>Stock at $${money(Su)}</th></tr>
+         <tr><td>${d4(absH)} shares</td><td>$${money(absH*Sd)}</td><td>$${money(absH*Su)}</td></tr>
+         <tr><td>One put</td><td>$${money(Pd)}</td><td>$${money(Pu)}</td></tr>
+         <tr><td><b>Total</b></td><td><b>$${money(absH*Sd+Pd)}</b></td><td><b>$${money(absH*Su+Pu)}</b></td></tr>
+       </table>
+       Both columns come to <span class="ans">$${money(payoff)}</span>.`,
+      `<span class="lbl">c.</span> $${money(payoff)} &divide; ${d2(1+r)} =
+       <span class="ans">$${money(pv)}</span>`,
+      `<span class="lbl">d.</span> The portfolio costs ${d4(absH)} &times; $${money(S0)} + P today.
+       Setting that equal to $${money(pv)}:`,
+      `P = $${money(pv)} &minus; $${money(absH*S0)} = <span class="ans">$${money(P)}</span>`
+    ]
+  };
+},
+
+/* 6 — two-period binomial tree ---------------------------------------- */
+function twoPeriodBinomial(){
+  let S0,u,d,X,r,Suu,Sud,Sdd,Cuu,Cud,Cdd,Cu,Cd,C;
+  do {
+    S0 = pick([40,50,60,80]);
+    u  = pick([1.2,1.25,1.3,1.5]);
+    d  = pick([0.7,0.75,0.8]);
+    r  = pick([0.05,0.08,0.10]);
+    X  = Math.round(S0*pick([0.95,1.0,1.05])/5)*5;
+    Suu = S0*u*u; Sud = S0*u*d; Sdd = S0*d*d;
+    Cuu = Math.max(Suu-X,0); Cud = Math.max(Sud-X,0); Cdd = Math.max(Sdd-X,0);
+    Cu = oneStep(S0*u, Suu, Sud, Cuu, Cud, r);
+    Cd = oneStep(S0*d, Sud, Sdd, Cud, Cdd, r);
+    C  = oneStep(S0,   S0*u, S0*d, Cu, Cd, r);
+  } while (!(Cuu > 0 && Cdd === 0 && Cu > 0.2 && Cd >= 0 && C > 0.2));
+  return {
+    tag:'Two-period binomial tree',
+    stem:`Ashcombe Energy trades at $${money(S0)}. In each of the next two periods its price will
+          either be multiplied by ${u.toFixed(2)} or by ${d.toFixed(2)}. The risk-free rate is
+          ${pc(r*100)} per period. Consider a call option with an exercise price of $${money(X)}
+          expiring at the end of the second period.
+      <table class="data">
+        <tr><th>After two periods</th><th>Stock price</th><th>Call payoff</th></tr>
+        <tr><td>Up, up</td><td>$${money(Suu)}</td><td>$${money(Cuu)}</td></tr>
+        <tr><td>Up then down</td><td>$${money(Sud)}</td><td>$${money(Cud)}</td></tr>
+        <tr><td>Down, down</td><td>$${money(Sdd)}</td><td>$${money(Cdd)}</td></tr>
+      </table>`,
+    parts:[
+      {key:'a', ask:`What is the call worth after one period if the stock has gone up, to
+              $${money(S0*u)}?`,
+       note:'Do not round intermediate calculations. Round your answer to 2 decimal places.',
+       label:'Call value', unit:'$', ans:Cu, tol:0.01},
+      {key:'b', ask:`What is it worth after one period if the stock has gone down, to
+              $${money(S0*d)}?`,
+       note:'Do not round intermediate calculations. Round your answer to 2 decimal places.',
+       label:'Call value', unit:'$', ans:Cd, tol:0.01},
+      {key:'c', ask:'What is the call worth today?',
+       note:'Do not round intermediate calculations. Round your answer to 2 decimal places.',
+       label:'Call value', unit:'$', ans:C, tol:0.015}
+    ],
+    explain:[
+      `A two-period tree is not a new method. It is the one-period calculation done three times,
+       working backwards from expiration, because at every node you can build a fresh perfect hedge.`,
+      `<span class="lbl">a.</span> Stand at the up node, where the stock is $${money(S0*u)} and will
+       go to $${money(Suu)} or $${money(Sud)}. The call will then be worth $${money(Cuu)} or
+       $${money(Cud)}.`,
+      `H = ($${money(Cuu)} &minus; $${money(Cud)}) &divide; ($${money(Suu)} &minus; $${money(Sud)}) =
+       ${d4((Cuu-Cud)/(Suu-Sud))}. The hedged payoff is $${money((Cuu-Cud)/(Suu-Sud)*Sud-Cud)}, worth
+       $${money(((Cuu-Cud)/(Suu-Sud)*Sud-Cud)/(1+r))} today, so`,
+      `C<sub>u</sub> = ${d4((Cuu-Cud)/(Suu-Sud))} &times; $${money(S0*u)} &minus;
+       $${money(((Cuu-Cud)/(Suu-Sud)*Sud-Cud)/(1+r))} = <span class="ans">$${money(Cu)}</span>`,
+      `<span class="lbl">b.</span> The same calculation at the down node, where the stock is
+       $${money(S0*d)} and goes to $${money(Sud)} or $${money(Sdd)}, gives
+       C<sub>d</sub> = <span class="ans">$${money(Cd)}</span>.`,
+      `${Cd===0
+        ? `Here it comes out at zero: from the down node the call cannot finish in the money at all,
+           so it is already worthless.`
+        : `The call still has value here because the up move could yet rescue it.`}`,
+      `<span class="lbl">c.</span> Now treat C<sub>u</sub> = $${money(Cu)} and C<sub>d</sub> =
+       $${money(Cd)} as the payoffs of a one-period problem on a stock that goes from $${money(S0)}
+       to $${money(S0*u)} or $${money(S0*d)}:`,
+      `H = ($${money(Cu)} &minus; $${money(Cd)}) &divide; ($${money(S0*u)} &minus; $${money(S0*d)}) =
+       ${d4((Cu-Cd)/(S0*u-S0*d))}, giving C =
+       <span class="ans">$${money(C)}</span>`,
+      `Each step needs its own hedge ratio, which is why the strategy is called dynamic hedging: the
+       replicating portfolio has to be rebalanced as the stock moves and time passes.`
+    ]
+  };
+},
+
+/* 7 — American put on a two-period tree: early exercise -------------- */
+function americanPut(){
+  let S0,u,d,X,r,Su,Sd,Suu,Sud,Sdd,Puu,Pud,Pdd,Pu,PdHold,PdEx,Pamer,Peuro,prem;
+  do {
+    [u,d] = pick([[2,0.5],[1.6,0.625],[1.25,0.8]]);
+    S0 = pick([40,48,50,60,64,80,100,120]);
+    r  = pick([0.05,0.08,0.10,0.12]);
+    X  = S0;                                  // at the money today, as in class
+    Su = S0*u; Sd = S0*d;
+    Suu = S0*u*u; Sud = S0*u*d; Sdd = S0*d*d;
+    Puu = Math.max(X-Suu,0); Pud = Math.max(X-Sud,0); Pdd = Math.max(X-Sdd,0);
+    Pu = oneStep(Su, Suu, Sud, Puu, Pud, r);
+    PdHold = oneStep(Sd, Sud, Sdd, Pud, Pdd, r);
+    PdEx = X - Sd;
+    Pamer = oneStep(S0, Su, Sd, Pu, Math.max(PdHold,PdEx), r);
+    Peuro = oneStep(S0, Su, Sd, Pu, PdHold, r);
+    prem = Pamer - Peuro;
+  } while (!(
+    Puu === 0 && Pud === 0 && Pdd > 0.5 &&      // the put is alive only after two down moves
+    PdEx > PdHold + 0.4 &&                      // early exercise really does bind, visibly
+    Peuro > 0.5 && prem > 0.15 &&               // nothing degenerate
+    [Su,Sd,Suu,Sud,Sdd,Pdd,PdEx].every(isCents) // every printed figure is a whole number of cents
+  ));
+  return {
+    tag:'American put, early exercise',
+    stem:`Alderton Pharma trades at $${money(S0)}. In each of the next two periods its price will
+          either be multiplied by ${fac(u)} or by ${fac(d)}. The risk-free rate is
+          ${pc(r*100)} per period. Consider an <b>American</b> put option with an exercise price of
+          $${money(X)} expiring at the end of the second period, which may be exercised at any node.
+      <table class="data">
+        <tr><th></th><th>Stock price</th><th>Put payoff if exercised</th></tr>
+        <tr><td>Up, up</td><td>$${money(Suu)}</td><td>$${money(Puu)}</td></tr>
+        <tr><td>Up then down</td><td>$${money(Sud)}</td><td>$${money(Pud)}</td></tr>
+        <tr><td>Down, down</td><td>$${money(Sdd)}</td><td>$${money(Pdd)}</td></tr>
+      </table>`,
+    parts:[
+      {key:'a', ask:`What is the put worth after one period if the stock has gone up, to
+              $${money(Su)}?`,
+       note:'Round your answer to 2 decimal places.',
+       label:'Value at the up node', unit:'$', ans:Pu, tol:0.01},
+      {key:'b', ask:`After one down move the stock is $${money(Sd)}. What is the put worth at that
+              node <b>if you hold it</b> for the second period?`,
+       note:'Do not round intermediate calculations. Round your answer to 2 decimal places.',
+       label:'Value if held', unit:'$', ans:PdHold, tol:0.01},
+      {key:'c', ask:'What would you get by exercising the put at that same node instead?',
+       note:'Round your answer to 2 decimal places.',
+       label:'Value if exercised', unit:'$', ans:PdEx, tol:0.01},
+      {key:'d', ask:'What is the American put worth today?',
+       note:'Do not round intermediate calculations. Round your answer to 2 decimal places.',
+       label:'American put', unit:'$', ans:Pamer, tol:0.01},
+      {key:'e', ask:`What would an otherwise identical <b>European</b> put be worth today?`,
+       note:'Do not round intermediate calculations. Round your answer to 2 decimal places.',
+       label:'European put', unit:'$', ans:Peuro, tol:0.015},
+      {key:'f', ask:'What is the early-exercise premium &mdash; the value of the right to exercise early?',
+       note:'Do not round intermediate calculations. Round your answer to 2 decimal places.',
+       label:'Early-exercise premium', unit:'$', ans:prem, tol:0.02}
+    ],
+    explain:[
+      `An American option is priced on the same tree as a European one. The single difference is
+       that at every node you compare two numbers &mdash; what the option is worth if you keep it,
+       and what you would get by exercising on the spot &mdash; and the option is worth the larger
+       of the two.`,
+      `<span class="lbl">a.</span> From the up node the stock goes to $${money(Suu)} or
+       $${money(Sud)}, and the put pays nothing at either. Both strikes are below $${money(X)}, so
+       there is nothing left for the put to collect and no reason to exercise:`,
+      `P<sub>u</sub> = <span class="ans">$${money(Pu)}</span>`,
+      `<span class="lbl">b.</span> Now stand at the down node, where the stock is $${money(Sd)} and
+       will go to $${money(Sud)} or $${money(Sdd)}, with the put paying $${money(Pud)} or
+       $${money(Pdd)}. Price it the way you would price any one-period put, with a perfect hedge:`,
+      `H = ($${money(Pud)} &minus; $${money(Pdd)}) &divide; ($${money(Sud)} &minus; $${money(Sdd)})
+       = ${d4((Pud-Pdd)/(Sud-Sdd))}`,
+      `Hold ${d4(Math.abs((Pud-Pdd)/(Sud-Sdd)))} shares together with one put. The portfolio is
+       worth $${money(Math.abs((Pud-Pdd)/(Sud-Sdd))*Sud+Pud)} either way, so its value today is
+       $${money(Math.abs((Pud-Pdd)/(Sud-Sdd))*Sud+Pud)} &divide; ${d2(1+r)} =
+       $${money((Math.abs((Pud-Pdd)/(Sud-Sdd))*Sud+Pud)/(1+r))}.`,
+      `Subtracting the cost of the shares,
+       ${d4(Math.abs((Pud-Pdd)/(Sud-Sdd)))} &times; $${money(Sd)} =
+       $${money(Math.abs((Pud-Pdd)/(Sud-Sdd))*Sd)}, leaves
+       <span class="ans">$${money(PdHold)}</span> for the put.`,
+      `<span class="lbl">c.</span> Exercising at that node means selling the stock for
+       $${money(X)} when it is worth $${money(Sd)}:`,
+      `$${money(X)} &minus; $${money(Sd)} = <span class="ans">$${money(PdEx)}</span>`,
+      `<span class="lbl">d.</span> So at the down node the choice is $${money(PdHold)} from holding
+       against $${money(PdEx)} from exercising. Exercising wins, and the value at that node is
+       $${money(PdEx)} &mdash; <b>this is the number that goes into the next step</b>, not the
+       holding value.`,
+      `Roll back to today with P<sub>u</sub> = $${money(Pu)} and P<sub>d</sub> = $${money(PdEx)}:`,
+      `H = ($${money(Pu)} &minus; $${money(PdEx)}) &divide; ($${money(Su)} &minus; $${money(Sd)}) =
+       ${d4((Pu-PdEx)/(Su-Sd))}, which gives
+       P = <span class="ans">$${money(Pamer)}</span>`,
+      `Exercising today would pay $${money(X)} &minus; $${money(S0)} = $0.00, which is less than
+       $${money(Pamer)}, so today you hold.`,
+      `<span class="lbl">e.</span> A European put cannot be exercised early, so the down node keeps
+       its holding value of $${money(PdHold)} instead. Rolling back with P<sub>u</sub> =
+       $${money(Pu)} and P<sub>d</sub> = $${money(PdHold)}:`,
+      `P = <span class="ans">$${money(Peuro)}</span>`,
+      `<span class="lbl">f.</span> The difference is what the right to exercise early is worth:`,
+      `$${money(Pamer)} &minus; $${money(Peuro)} = <span class="ans">$${money(prem)}</span>`,
+      `The two puts sit on the same tree with the same strike and the same expiry. The only thing
+       that separates them is the check at each node, and that check is worth $${money(prem)}. It is
+       also why the binomial model earns its keep: Black-Scholes, which is a single formula for the
+       value at expiration, has no way to represent a decision taken partway through.`
+    ]
+  };
+},
+/* 8 — the Black-Scholes formula --------------------------------------- */
+function blackScholes(){
+  const S0  = pick([40,45,50,55,60,75]);
+  const X   = Math.round(S0*pick([0.9,0.95,1.0,1.05,1.1])/5)*5;
+  const sig = pick([0.25,0.3,0.4,0.5]);
+  const r   = pick([0.02,0.03,0.04,0.05]);
+  const div = pick([0,0,0.01,0.02]);
+  const T   = pick([0.25,0.5,0.75,1]);
+  const srt = sig*Math.sqrt(T);
+  const d1 = (Math.log(S0/X) + (r - div + sig*sig/2)*T)/srt;
+  const d2 = d1 - srt;
+  const C  = S0*Math.exp(-div*T)*normCdf(d1) - X*Math.exp(-r*T)*normCdf(d2);
+  const P  = X*Math.exp(-r*T)*normCdf(-d2) - S0*Math.exp(-div*T)*normCdf(-d1);
+  const sig2 = sig + 0.10;
+  const C2 = bsCall(S0,X,r,div,sig2,T);
+  return {
+    tag:'Black-Scholes',
+    stem:`Use the Black-Scholes formula to value options on Northvale Pharma. Both the call and the
+          put below are European, with the same strike price and the same expiration date.
+      <table class="data">
+        <tr><td>Stock price</td><td>$${money(S0)}</td></tr>
+        <tr><td>Exercise price</td><td>$${money(X)}</td></tr>
+        <tr><td>Time to expiration</td><td>${T===1?'12':T*12} months</td></tr>
+        <tr><td>Standard deviation</td><td>${pc(sig*100)} per year</td></tr>
+        <tr><td>Risk-free interest rate</td><td>${pc(r*100)} per year</td></tr>
+        <tr><td>Dividend yield</td><td>${pc(div*100)} per year</td></tr>
+      </table>`,
+    parts:[
+      {key:'a-1', ask:'What is d&#8321;?',
+       note:'Do not round intermediate calculations. Round your answer to 4 decimal places.',
+       label:'d₁', unit:'', ans:d1, tol:0.0003},
+      {key:'a-2', ask:'What is d&#8322;?',
+       note:'Do not round intermediate calculations. Round your answer to 4 decimal places.',
+       label:'d₂', unit:'', ans:d2, tol:0.0003},
+      {key:'b-1', ask:'What is N(d&#8321;)?',
+       note:'Round your answer to 4 decimal places.',
+       label:'N(d₁)', unit:'', ans:normCdf(d1), tol:0.0025},
+      {key:'b-2', ask:'What is N(d&#8322;)?',
+       note:'Round your answer to 4 decimal places.',
+       label:'N(d₂)', unit:'', ans:normCdf(d2), tol:0.0025},
+      {key:'c', ask:'What is the value of the call option?',
+       note:'Do not round intermediate calculations. Round your answer to 2 decimal places.',
+       label:'Call value', unit:'$', ans:C, tol:0.35},
+      {key:'d', ask:'What is the value of the put option?',
+       note:'Do not round intermediate calculations. Round your answer to 2 decimal places.',
+       label:'Put value', unit:'$', ans:P, tol:0.35},
+      {key:'e', ask:`What would the call be worth if the standard deviation were ${pc(sig2*100)}
+              instead, everything else unchanged?`,
+       note:'Do not round intermediate calculations. Round your answer to 2 decimal places.',
+       label:'Call value', unit:'$', ans:C2, tol:0.35}
+    ],
+    explain:[
+      `<span class="lbl">a.</span> With T = ${d2f(T)} years, &sigma;&radic;T = ${pc(sig*100)} &times;
+       &radic;${d2f(T)} = ${d4(srt)}.`,
+      `d<sub>1</sub> = [ln(S<sub>0</sub>/X) + (r &minus; &delta; + &sigma;&sup2;/2)T] &divide;
+       &sigma;&radic;T`,
+      `= [ln(${d4(S0/X)}) + (${d4(r)} &minus; ${d4(div)} + ${d4(sig*sig/2)}) &times; ${d2f(T)}]
+       &divide; ${d4(srt)} = <span class="ans">${d4(d1)}</span>`,
+      `d<sub>2</sub> = d<sub>1</sub> &minus; &sigma;&radic;T = ${d4(d1)} &minus; ${d4(srt)} =
+       <span class="ans">${d4(d2)}</span>`,
+      `<span class="lbl">b.</span> From the standard normal table, N(d<sub>1</sub>) =
+       <span class="ans">${d4(normCdf(d1))}</span> and N(d<sub>2</sub>) =
+       <span class="ans">${d4(normCdf(d2))}</span>.`,
+      `A printed table is indexed to two decimal places, so you will be reading off the nearest d
+       rather than the exact one. That is expected, and the answer boxes above allow for it. Excel
+       gives the exact figure with <code class="u">=NORMSDIST(d)</code>.`,
+      `<span class="lbl">c.</span> C = S<sub>0</sub>e<sup>&minus;&delta;T</sup>N(d<sub>1</sub>)
+       &minus; Xe<sup>&minus;rT</sup>N(d<sub>2</sub>)`,
+      `= $${money(S0)} &times; ${d4(Math.exp(-div*T))} &times; ${d4(normCdf(d1))} &minus;
+       $${money(X)} &times; ${d4(Math.exp(-r*T))} &times; ${d4(normCdf(d2))}`,
+      `= $${money(S0*Math.exp(-div*T)*normCdf(d1))} &minus;
+       $${money(X*Math.exp(-r*T)*normCdf(d2))} = <span class="ans">$${money(C)}</span>`,
+      `<span class="lbl">d.</span> The put formula uses the same two d values, but through
+       N(&minus;d) rather than N(d), and the two terms change places:`,
+      `P = Xe<sup>&minus;rT</sup>N(&minus;d<sub>2</sub>) &minus;
+       S<sub>0</sub>e<sup>&minus;&delta;T</sup>N(&minus;d<sub>1</sub>)`,
+      `There is no need to look anything up a second time, because N(&minus;d) = 1 &minus; N(d):
+       N(&minus;d<sub>1</sub>) = 1 &minus; ${d4(normCdf(d1))} = ${d4(normCdf(-d1))} and
+       N(&minus;d<sub>2</sub>) = 1 &minus; ${d4(normCdf(d2))} = ${d4(normCdf(-d2))}.`,
+      `= $${money(X)} &times; ${d4(Math.exp(-r*T))} &times; ${d4(normCdf(-d2))} &minus;
+       $${money(S0)} &times; ${d4(Math.exp(-div*T))} &times; ${d4(normCdf(-d1))}`,
+      `= $${money(X*Math.exp(-r*T)*normCdf(-d2))} &minus;
+       $${money(S0*Math.exp(-div*T)*normCdf(-d1))} = <span class="ans">$${money(P)}</span>`,
+      `<span class="lbl">e.</span> Raising the standard deviation to ${pc(sig2*100)} lifts the call
+       value to <span class="ans">$${money(C2)}</span>, a rise of $${money(C2-C)}.`,
+      `Volatility raises an option&rsquo;s value because the payoff is one-sided. A wider spread of
+       possible outcomes improves the upside without worsening the downside, since the holder simply
+       walks away from bad outcomes. This asymmetry is why volatility is the one input that traders
+       argue about &mdash; the other five are observable. It raises the put&rsquo;s value too, for
+       exactly the same reason.`,
+      `Note that Black-Scholes prices <b>European</b> options only. It is built on the value at
+       expiration and cannot represent a decision taken partway through, so an American option that
+       might be exercised early has to be priced on a tree.`
+    ]
+  };
+},
+/* 9 — option concepts, multiple choice -------------------------------- */
+function optionConcepts(){
+  const a = shuffle([
+    ['max(0, S<sub>T</sub> &minus; X)', true],
+    ['min(0, S<sub>T</sub> &minus; X)', false],
+    ['max(0, X &minus; S<sub>T</sub>)', false],
+    ['min(0, X &minus; S<sub>T</sub>)', false]
+  ]);
+  const b = shuffle([
+    ['max(0, X &minus; S<sub>T</sub>)', true],
+    ['max(0, S<sub>T</sub> &minus; X)', false],
+    ['min(0, X &minus; S<sub>T</sub>)', false],
+    ['min(0, S<sub>T</sub> &minus; X)', false]
+  ]);
+  const c = shuffle([
+    ['the dividend yield', true],
+    ['the stock price', false],
+    ['the time to maturity', false],
+    ['the volatility', false]
+  ]);
+  const d = shuffle([
+    ['exercise the option', true],
+    ['let the option expire with no action', false],
+    ['not exercise the option', false],
+    ['sell the option for less than the payoff', false]
+  ]);
+  const e = shuffle([
+    ['the holder may exercise it early, whenever that is worth more than holding it', true],
+    ['it always has a longer time to expiration', false],
+    ['its exercise price is adjusted over the life of the contract', false],
+    ['it can be written only on stocks that pay no dividend', false]
+  ]);
+  const f = shuffle([
+    ['approaches the Black-Scholes value', true],
+    ['approaches the option&rsquo;s intrinsic value', false],
+    ['rises without limit', false],
+    ['becomes more sensitive to the probability of an up move', false]
+  ]);
+  return {
+    tag:'Option concepts',
+    stem:`Six short questions on options. There is nothing to calculate here &mdash; reason each one
+          through.`,
+    parts:[
+      {key:'a', ask:'At expiration the value of a call option is ______, where X is the strike price and S&#8348; is the stock price at expiration.',
+       type:'mc', options:a.map(o=>o[0]), ansIdx:a.findIndex(o=>o[1])},
+      {key:'b', ask:'At expiration the value of a put option is ______.',
+       type:'mc', options:b.map(o=>o[0]), ansIdx:b.findIndex(o=>o[1])},
+      {key:'c', ask:'The value of a call option increases with all of the following except ______.',
+       type:'mc', options:c.map(o=>o[0]), ansIdx:c.findIndex(o=>o[1])},
+      {key:'d', ask:'If the payoff is positive and the profit is negative, you will ______.',
+       type:'mc', options:d.map(o=>o[0]), ansIdx:d.findIndex(o=>o[1])},
+      {key:'e', ask:'An American option is worth at least as much as an otherwise identical European option, because ______.',
+       type:'mc', options:e.map(o=>o[0]), ansIdx:e.findIndex(o=>o[1])},
+      {key:'f', ask:'As a binomial tree is divided into more and shorter periods, the value it gives for a European call ______.',
+       type:'mc', options:f.map(o=>o[0]), ansIdx:f.findIndex(o=>o[1])}
+    ],
+    explain:[
+      `<span class="lbl">a.</span> <span class="ans">max(0, S<sub>T</sub> &minus; X).</span> A call
+       is the right, not the obligation, to buy at X. If the stock is above X you buy at X and sell
+       at S<sub>T</sub>; if it is below, you walk away. The max(0, &middot;) is what makes the
+       payoff one-sided, and it is the source of everything distinctive about options.`,
+      `<span class="lbl">b.</span> <span class="ans">max(0, X &minus; S<sub>T</sub>).</span> A put
+       is the right to sell at X, so it is worth having only when the stock is below X.`,
+      `<span class="lbl">c.</span> <span class="ans">The dividend yield.</span> Dividends paid to
+       shareholders lower the stock price without compensating the option holder, who does not own
+       the shares. Everything else on the list raises a call&rsquo;s value: a higher stock price,
+       more time, and more volatility all improve the upside without worsening the capped downside.`,
+      `<span class="lbl">d.</span> <span class="ans">Exercise the option.</span> The premium you paid
+       is sunk and cannot be recovered by refusing to exercise. If exercising brings in something
+       positive, take it &mdash; a smaller loss beats a larger one. This is precisely why payoff and
+       profit have to be kept apart: the exercise decision depends only on the payoff.`,
+      `<span class="lbl">e.</span> <span class="ans">The holder may exercise it early, whenever that
+       is worth more than holding it.</span> The two contracts are identical in every other respect,
+       so the American option simply carries an extra right. A right can be left unused and never
+       has a negative value, so the American option cannot be worth less. The gap between the two is
+       the early-exercise premium.`,
+      `<span class="lbl">f.</span> <span class="ans">Approaches the Black-Scholes value.</span>
+       Black-Scholes is the limit of the binomial model as the periods become more numerous and
+       shorter. The two are not rival models of a European option; they are the same idea at
+       different levels of detail. The last choice is the opposite of the truth &mdash; the
+       probability of an up move never enters a binomial valuation at all.`
+    ]
+  };
+},
+/* 10 — options, true or false ---------------------------------------- */
+function optionTrueFalse(){
+  const POOL = [
+    ['The most a buyer of a call option can lose is the premium paid.', true,
+     'True. The option is a right and not an obligation, so the worst case is walking away and losing what you paid. This capped downside is the whole appeal of buying options.'],
+    ['The most a writer of a call option can lose is the premium received.', false,
+     'False, and the asymmetry matters. There is no ceiling on a share price, so the writer’s obligation to deliver at the strike has no bound. The premium is the writer’s maximum <i>gain</i>, not the maximum loss.'],
+    ['An option’s time value is at its largest immediately before expiration.', false,
+     'False. It is the reverse: time value decays to zero at expiration, since there is no time left for the stock to move. At expiry an option is worth exactly its intrinsic value.'],
+    ['Greater volatility in the underlying stock raises the value of both calls and puts.', true,
+     'True. The payoff is one-sided, so a wider range of outcomes improves the favourable tail without worsening the unfavourable one — the holder simply walks away from bad outcomes.'],
+    ['In the binomial model, the probability that the stock rises is needed to value the option.', false,
+     'False, and it is one of the most surprising results in finance. The option is valued by building a riskless hedge portfolio, and the hedge works whichever way the stock moves, so the probability never enters.'],
+    ['The hedge ratio of a put option is negative.', true,
+     'True. A put gains value when the stock falls, so its value moves opposite to the stock. That is why the hedge is built by holding shares and puts together rather than one against the other.'],
+    ['A call option always trades at or above its intrinsic value before expiration.', true,
+     'True. Time value is never negative, because the right to wait can only help. If a call ever traded below intrinsic value you could buy it, exercise immediately and pocket the difference.'],
+    ['Raising the exercise price raises the value of a call option.', false,
+     'False. A higher strike means paying more for the same shares, so the call is worth less. It works the other way for a put, which benefits from a higher price at which to sell.'],
+    ['One equity option contract in the United States normally covers 100 shares.', true,
+     'True, and it is worth remembering when a question asks about a contract rather than a share. A quoted premium of $3 costs $300 for one contract.'],
+    ['A call buyer and a call writer break even at the same stock price.', true,
+     'True. The writer’s profit is the buyer’s loss at every stock price, so the two profit lines are mirror images and they cross zero at the same point, the strike plus the premium.'],
+    ['An American put can be worth more than an otherwise identical European put.', true,
+     'True. The American put carries the extra right to exercise at any node, and that right is sometimes worth using — most often when the put is deep in the money. The difference in value is the early-exercise premium.'],
+    ['The Black-Scholes formula can be used to value an American put.', false,
+     'False. Black-Scholes prices European options only. It is a single formula built on the value at expiration and has no way to represent a decision taken partway through, which is exactly what early exercise is. Price an American option on a tree instead.'],
+    ['As a binomial tree is divided into more and shorter periods, the value it gives for a European call settles towards the Black-Scholes value.', true,
+     'True. Black-Scholes is the limiting case of the binomial model. The two are the same idea at different levels of detail, not competing models.'],
+    ['Exercising an American put early can be worthwhile even when the put is out of the money.', false,
+     'False. Exercising a put means selling the stock for X when it is worth S, which brings in X − S. Out of the money that is negative, so exercising would destroy value. Early exercise is only ever a question when the option is in the money.']
+  ];
+  let sel;
+  do {
+    sel = [...POOL].sort(()=>Math.random()-0.5).slice(0,4);
+  } while (!(sel.some(s=>s[1]) && sel.some(s=>!s[1])));
+  const roman = ['I','II','III','IV'];
+  return {
+    tag:'Options, true or false',
+    stem:`Consider the following statements about options. Decide whether each is true or false.
+          There is nothing to calculate here &mdash; reason it through.`,
+    parts: sel.map((s,k)=>({
+      key: roman[k], ask: s[0], type:'yesno', yesLabel:'True', noLabel:'False', ansYes: s[1]
+    })),
+    explain: sel.map((s,k)=>
+      `<span class="lbl">${roman[k]}.</span> ${s[0]} &nbsp;&mdash;&nbsp; ${s[2]}`)
+  };
+}
+];
+
+/* ---- shared formatting and option arithmetic ----------------------- */
+function money(x){
+  return x.toLocaleString('en-US',{minimumFractionDigits:2, maximumFractionDigits:2});
+}
+function d2f(x){ return (Math.round(x*100)/100).toString(); }
+
+/* Round to the cent. Any premium printed in a stem must be rounded here first, so
+   that the answer the page computes is the one a student gets from the numbers
+   actually on screen. */
+function r2(x){ return Math.round(x*100)/100; }
+
+/* Standard normal CDF. Abramowitz and Stegun 26.2.17; error below 7.5e-8,
+   which is far tighter than the 4 decimal places any answer is asked to. */
+function normCdf(x){
+  const b1=0.319381530, b2=-0.356563782, b3=1.781477937,
+        b4=-1.821255978, b5=1.330274429, p=0.2316419;
+  const z = Math.abs(x);
+  const t = 1/(1 + p*z);
+  const poly = t*(b1 + t*(b2 + t*(b3 + t*(b4 + t*b5))));
+  const pdf = Math.exp(-z*z/2)/Math.sqrt(2*Math.PI);
+  const upper = 1 - pdf*poly;
+  return x >= 0 ? upper : 1 - upper;
+}
+
+function bsCall(S,X,r,div,sig,T){
+  const srt = sig*Math.sqrt(T);
+  const d1 = (Math.log(S/X) + (r - div + sig*sig/2)*T)/srt;
+  const d2 = d1 - srt;
+  return S*Math.exp(-div*T)*normCdf(d1) - X*Math.exp(-r*T)*normCdf(d2);
+}
+function bsPut(S,X,r,div,sig,T){
+  const srt = sig*Math.sqrt(T);
+  const d1 = (Math.log(S/X) + (r - div + sig*sig/2)*T)/srt;
+  const d2 = d1 - srt;
+  return X*Math.exp(-r*T)*normCdf(-d2) - S*Math.exp(-div*T)*normCdf(-d1);
+}
+
+/* One step of the binomial tree, priced off a perfect hedge portfolio. */
+function oneStep(Snow, Sup, Sdn, Vup, Vdn, r){
+  const H = (Vup - Vdn)/(Sup - Sdn);
+  const certain = H*Sup - Vup;             // identical to H*Sdn - Vdn
+  return H*Snow - certain/(1+r);
+}
+
+/* Concept checks: one per numeric problem, indexed to match PROBLEMS. */
+const CONCEPTS = [
+  { ask:'Can the payoff on a long option position ever be negative?',
+    yesLabel:'Yes', noLabel:'No', ansYes:false,
+    why:'No. The holder can always decline to exercise, so the payoff is floored at zero. The profit can certainly be negative, because the premium is already spent — which is exactly why the two are worth keeping apart in your head.' },
+  { ask:'Do the buyer and the writer of the same call break even at the same stock price?',
+    yesLabel:'Yes', noLabel:'No', ansYes:true,
+    why:'Yes. Every dollar the buyer makes is a dollar the writer loses, so the two profit lines are mirror images and they cross zero at the same stock price. Writing an option is not a different bet with a different break-even; it is the opposite side of the same bet.' },
+  { ask:'At the moment of expiration, is an option’s time value zero?',
+    yesLabel:'Yes', noLabel:'No', ansYes:true,
+    why:'Yes. Time value is payment for what might still happen; at expiration nothing more can happen, so the option is worth precisely its intrinsic value. The decay is not linear — it accelerates as expiry approaches.' },
+  { ask:'Did the probability of an up move appear anywhere in this valuation?',
+    yesLabel:'Yes', noLabel:'No', ansYes:false,
+    why:'No, and that is the remarkable part. The hedge portfolio pays the same amount whichever way the stock goes, so its value does not depend on how likely each move is. Two assets that can be combined into a riskless position must be priced consistently with one another, whatever anyone believes about the odds.' },
+  { ask:'Is the hedge ratio of a put negative?',
+    yesLabel:'Yes', noLabel:'No', ansYes:true,
+    why:'Yes. A put gains when the stock loses, so its value moves in the opposite direction. That sign is why the perfect hedge holds shares and puts together, whereas the call hedge holds shares against a written call.' },
+  { ask:'In a two-period tree, is the same hedge ratio used at every node?',
+    yesLabel:'Yes', noLabel:'No', ansYes:false,
+    why:'No. Each node has its own pair of possible outcomes, so each needs its own hedge ratio. Keeping the replicating portfolio perfectly hedged therefore requires rebalancing as the stock moves and time passes — this is what dynamic hedging means.' },
+  { ask:'Could an American put ever be worth less than an otherwise identical European put?',
+    yesLabel:'Yes', noLabel:'No', ansYes:false,
+    why:'No. The American put can do everything the European put can do, and it also carries the right to exercise early. An extra right can always be left unused, so it can never reduce the value — which is why the early-exercise premium is never negative.' },
+  { ask:'If the stock paid a higher dividend yield, would the call be worth less?',
+    yesLabel:'Yes', noLabel:'No', ansYes:true,
+    why:'Yes. Dividends transfer value to shareholders, and the option holder is not one of them. The stock price drops on the ex-dividend date without any compensation to the call, which is why the dividend yield enters the formula with a negative sign.' },
+  null,   // problem 9 is entirely conceptual
+  null    // problem 10 is entirely conceptual
+];
+
+/* =================== rendering =================== */
+const state = PROBLEMS.map(()=>({solved:false}));
+
+function parseNum(s){
+  s = String(s).trim().replace(/[$,%\s]/g,'');
+  if(/^\(.*\)$/.test(s)) s = '-' + s.slice(1,-1);      // (85.60) => -85.60
+  return s === '' ? NaN : parseFloat(s);
+}
+
+function build(i){
+  const p = PROBLEMS[i]();
+  if(CONCEPTS[i]){
+    const c = CONCEPTS[i];
+    p.parts = p.parts.concat([{ key:'concept', concept:true, type:'yesno',
+                                ask:c.ask, yesLabel:c.yesLabel, noLabel:c.noLabel,
+                                ansYes:c.ansYes }]);
+    p.explain = p.explain.concat([`<span class="lbl">Concept check.</span> ${c.why}`]);
+  }
+  const el = document.createElement('section');
+  el.className = 'q';
+
+  const partsHTML = p.parts.map((pt,j)=>{
+    let inner;
+    if(pt.type === 'yesno'){
+      inner = `<div class="yn" id="f${i}_${j}">
+                 <label><input type="radio" name="g${i}_${j}" value="y"> ${pt.yesLabel||'Yes'}</label>
+                 <label><input type="radio" name="g${i}_${j}" value="n"> ${pt.noLabel||'No'}</label>
+               </div>`;
+    } else if(pt.type === 'mc'){
+      inner = `<div class="mc" id="f${i}_${j}">` + pt.options.map((o,k)=>
+                 `<label><input type="radio" name="g${i}_${j}" value="${k}"> <span>${o}</span></label>`
+               ).join('') + `</div>`;
+    } else {
+      inner = `<div class="row" id="f${i}_${j}">
+                 <label class="cap" for="in${i}_${j}">${pt.label}</label>
+                 ${pt.unit==='$' ? '<span class="unit">$</span>' : ''}
+                 <input id="in${i}_${j}" type="text" inputmode="decimal" autocomplete="off"
+                        aria-label="${pt.label}">
+                 ${pt.unit==='%' ? '<span class="unit">%</span>' : ''}
+               </div>`;
+    }
+    if(pt.cont) return inner;                       // extra answer row under the same question
+    const head = pt.concept
+      ? '<span class="k concept-k">Concept check.</span>'
+      : `<span class="k">${pt.key}.</span>`;
+    return `<div class="part${pt.concept?' concept':''}">
+              <p class="ask">${head} ${pt.ask}</p>
+              ${pt.note ? `<p class="note">Note: ${pt.note}</p>` : ''}
+              ${inner}
+            </div>`;
+  }).join('');
+
+  el.innerHTML = `
+    <header><span class="qn">Problem ${i+1}</span><span class="tag">${p.tag}</span></header>
+    <div class="stem">${p.stem}</div>
+    <p class="req">Required:</p>
+    ${partsHTML}
+    <div class="btns">
+      <button data-act="check">Check</button>
+      <button class="ghost" data-act="sol">Explanation</button>
+      <button class="ghost" data-act="new">New numbers</button>
+    </div>
+    <div class="fb" id="fb${i}"></div>
+    <div class="sol" id="sol${i}">
+      <h4>Explanation</h4>
+      ${p.explain.map(s=>`<p>${s}</p>`).join('')}
+    </div>`;
+
+  const fb  = el.querySelector('#fb'+i);
+  const sol = el.querySelector('#sol'+i);
+
+  el.querySelector('[data-act="check"]').onclick = () => {
+    let blank = 0, wrong = 0, unitsNote = '';
+    p.parts.forEach((pt,j)=>{
+      const box = el.querySelector('#f'+i+'_'+j);
+      box.classList.remove('ok','bad');
+      if(pt.type === 'yesno' || pt.type === 'mc'){
+        const sel = el.querySelector(`input[name="g${i}_${j}"]:checked`);
+        if(!sel){ blank++; return; }
+        const right = pt.type === 'mc' ? (+sel.value === pt.ansIdx)
+                                       : ((sel.value === 'y') === pt.ansYes);
+        if(right) box.classList.add('ok'); else { box.classList.add('bad'); wrong++; }
+        return;
+      }
+      const v = parseNum(el.querySelector('#in'+i+'_'+j).value);
+      if(isNaN(v)){ blank++; return; }
+      if(Math.abs(v-pt.ans) <= pt.tol + 1e-9){ box.classList.add('ok'); return; }
+      if(pt.varianceUnits && Math.abs(v*10000-pt.ans) <= Math.max(pt.tol,0.5)){
+        unitsNote = `Your ${pt.label.toLowerCase()} is right, but in decimal units. Multiply by
+                     10,000 for percent squared: ${d2(pt.ans)}.`;
+      } else if(pt.unit==='%' && Math.abs(v*100-pt.ans) <= Math.max(pt.tol,0.02)){
+        unitsNote = `That is the right number in decimal form. This box expects percent &mdash;
+                     enter ${d2(pt.ans)}, not ${v}.`;
+      }
+      box.classList.add('bad'); wrong++;
+    });
+
+    fb.className = 'fb show';
+    if(blank === p.parts.length){
+      fb.classList.add('hint');
+      fb.innerHTML = 'Work the problem first, then enter your answers and press Check.';
+    } else if(!wrong && !blank){
+      fb.classList.add('ok');
+      fb.innerHTML = 'All correct. Press <b>New numbers</b> to work this problem type again.';
+      if(!state[i].solved){ state[i].solved = true; updateScore(); }
+    } else if(unitsNote){
+      fb.classList.add('warn');
+      fb.innerHTML = 'Check your units. ' + unitsNote;
+    } else if(wrong){
+      fb.classList.add('bad');
+      fb.innerHTML = `Not right yet &mdash; ${wrong} answer${wrong>1?'s are':' is'} wrong.
+                      Rework it on paper before checking again; open <b>Explanation</b> if you are stuck.`;
+    } else {
+      fb.classList.add('hint');
+      fb.innerHTML = 'Some answers are still blank.';
+    }
+  };
+
+  el.querySelector('[data-act="sol"]').onclick = e => {
+    sol.classList.toggle('show');
+    e.target.textContent = sol.classList.contains('show') ? 'Hide explanation' : 'Explanation';
+  };
+  el.querySelector('[data-act="new"]').onclick = () => el.replaceWith(build(i));
+  return el;
+}
+
+function updateScore(){
+  const n = state.filter(s=>s.solved).length;
+  document.getElementById('scoretext').textContent = `${n} of ${PROBLEMS.length} complete`;
+  document.getElementById('fill').style.width = (100*n/PROBLEMS.length)+'%';
+}
+
+const quiz = document.getElementById('quiz');
+PROBLEMS.forEach((_,i)=> quiz.appendChild(build(i)));
+updateScore();
+
+document.getElementById('resetall').onclick = () => {
+  quiz.innerHTML = '';
+  state.forEach(s=> s.solved = false);
+  PROBLEMS.forEach((_,i)=> quiz.appendChild(build(i)));
+  updateScore();
+  window.scrollTo({top:0,behavior:'smooth'});
+};
+</script>
+</body>
+</html>

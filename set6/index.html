@@ -304,11 +304,16 @@ function writerSide(){
               finishes at $${money(ST)}?`,
        note:'Indicate a loss with a minus sign. Round your answer to 2 decimal places.',
        label:'Profit', unit:'$', ans:wPut, tol:0.01},
-      {key:'e', ask:'What is the most you could make from writing that put contract?',
-       note:'Round your answer to 2 decimal places.',
+      {key:'e', ask:'Over all possible stock prices, what is the most you could make and the most you could lose from writing that <b>call</b> contract?',
+       note:'Enter the loss as a positive amount, or the word <i>unlimited</i> if it has no limit. Round to 2 decimal places.',
+       label:'Maximum profit', unit:'$', ans:c*100, tol:0.01},
+      {key:'e2', cont:true,
+       label:'Maximum loss', unit:'$',
+       ansText:['unlimited','unbounded','infinite','infinity','inf','no limit','none','∞']},
+      {key:'f', ask:'And the most you could make and the most you could lose from writing that <b>put</b> contract?',
+       note:'Enter the loss as a positive amount, or the word <i>unlimited</i> if it has no limit. Round to 2 decimal places.',
        label:'Maximum profit', unit:'$', ans:p*100, tol:0.01},
-      {key:'f', ask:'What is the most you could lose from writing that put contract?',
-       note:'Enter the amount as a positive value. Round your answer to 2 decimal places.',
+      {key:'f2', cont:true,
        label:'Maximum loss', unit:'$', ans:(X-p)*100, tol:0.01}
     ],
     explain:[
@@ -342,12 +347,18 @@ function writerSide(){
            opposite directions.`
         : `At $${money(ST)} the stock finished exactly at the exercise price, so neither option was
            worth exercising and both writers kept their premiums.`}`,
-      `<span class="lbl">e.</span> The best case for any writer is that the option expires
-       worthless. Nothing is owed and the whole premium is kept:`,
+      `<span class="lbl">e.</span> The best case for <i>any</i> writer is that the option expires
+       worthless: nothing is owed and the whole premium is kept. For the call that is`,
+      `$${money(c)} &times; 100 = <span class="ans">$${money(c*100)}</span>`,
+      `The worst case for a call writer is the stock rising. You would have to deliver at
+       $${money(X)} something worth whatever the market says, and there is no ceiling on a share
+       price, so there is no worst case to compute. The maximum loss is
+       <span class="ans">unlimited</span>.`,
+      `<span class="lbl">f.</span> The put writer&rsquo;s best case is the same &mdash; the option
+       expires worthless and the premium is kept:`,
       `$${money(p)} &times; 100 = <span class="ans">$${money(p*100)}</span>`,
-      `<span class="lbl">f.</span> The worst case for a put writer is the stock going to zero. You
-       would have to buy at $${money(X)} something worth nothing, against the $${money(p)} premium
-       already collected:`,
+      `The worst case for a put writer is the stock going to zero. You would have to buy at
+       $${money(X)} something worth nothing, against the $${money(p)} premium already collected:`,
       `($${money(X)} &minus; $${money(p)}) &times; 100 =
        <span class="ans">$${money((X-p)*100)}</span>`,
       `The two writing positions are not symmetric, and this is the comparison worth carrying away.
@@ -1207,10 +1218,14 @@ function build(i){
                  `<label><input type="radio" name="g${i}_${j}" value="${k}"> <span>${o}</span></label>`
                ).join('') + `</div>`;
     } else {
+      /* A part carrying `ansText` expects a word rather than a number -- used where
+         the honest answer is "unlimited", as for the maximum loss on a written call.
+         No $ prefix, and the keyboard hint is text rather than decimal. */
       inner = `<div class="row" id="f${i}_${j}">
                  <label class="cap" for="in${i}_${j}">${pt.label}</label>
-                 ${pt.unit==='$' ? '<span class="unit">$</span>' : ''}
-                 <input id="in${i}_${j}" type="text" inputmode="decimal" autocomplete="off"
+                 ${(pt.unit==='$' && !pt.ansText) ? '<span class="unit">$</span>' : ''}
+                 <input id="in${i}_${j}" type="text"
+                        inputmode="${pt.ansText ? 'text' : 'decimal'}" autocomplete="off"
                         aria-label="${pt.label}">
                  ${pt.unit==='%' ? '<span class="unit">%</span>' : ''}
                </div>`;
@@ -1258,7 +1273,14 @@ function build(i){
         if(right) box.classList.add('ok'); else { box.classList.add('bad'); wrong++; }
         return;
       }
-      const v = parseNum(el.querySelector('#in'+i+'_'+j).value);
+      const raw = el.querySelector('#in'+i+'_'+j).value;
+      if(pt.ansText){                               // a word, not a number
+        const t = raw.trim().toLowerCase().replace(/[.!,]+$/,'');
+        if(t === ''){ blank++; return; }
+        if(pt.ansText.includes(t)){ box.classList.add('ok'); return; }
+        box.classList.add('bad'); wrong++; return;
+      }
+      const v = parseNum(raw);
       if(isNaN(v)){ blank++; return; }
       if(Math.abs(v-pt.ans) <= pt.tol + 1e-9){ box.classList.add('ok'); return; }
       if(pt.varianceUnits && Math.abs(v*10000-pt.ans) <= Math.max(pt.tol,0.5)){

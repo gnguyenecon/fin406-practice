@@ -685,20 +685,74 @@ function americanPut(){
   };
 },
 /* 8 — the Black-Scholes formula --------------------------------------- */
+/* The N(d) values are SUPPLIED in the question, in a ten-row lookup table, rather
+   than left to a textbook normal table (instructor's design, 7 Dec 2026). The
+   student computes d, rounds it to two decimal places, finds that row, and reads
+   off a precise N(d). That makes every answer here exact instead of
+   measurement-bounded: a printed textbook table is indexed at 2dp, so reading the
+   nearest d used to put a correct N(d) 0.0020 out and the option value $0.30 out,
+   and the tolerances had to be opened to 0.0025 and 0.35 to avoid failing correct
+   work. With the table given, the bands are back to ordinary rounding.
+   Two consequences that the generator has to protect:
+     - the keyed answers are built from the TABLE values, N(round(d,2)), not from
+       N(d_exact) — that is the number the student can actually obtain;
+     - a d sitting near a .005 boundary would round to different rows for two
+       students whose arithmetic differed in the fourth decimal, so `roundsCleanly`
+       rejects those draws. */
 function blackScholes(){
-  const S0  = pick([40,45,50,55,60,75]);
-  const X   = Math.round(S0*pick([0.9,0.95,1.0,1.05,1.1])/5)*5;
-  const sig = pick([0.25,0.3,0.4,0.5]);
-  const r   = pick([0.02,0.03,0.04,0.05]);
-  const div = pick([0,0,0.01,0.02]);
-  const T   = pick([0.25,0.5,0.75,1]);
-  const srt = sig*Math.sqrt(T);
-  const d1 = (Math.log(S0/X) + (r - div + sig*sig/2)*T)/srt;
-  const d2 = d1 - srt;
-  const C  = S0*Math.exp(-div*T)*normCdf(d1) - X*Math.exp(-r*T)*normCdf(d2);
-  const P  = X*Math.exp(-r*T)*normCdf(-d2) - S0*Math.exp(-div*T)*normCdf(-d1);
-  const sig2 = sig + 0.10;
-  const C2 = bsCall(S0,X,r,div,sig2,T);
+  let S0,X,sig,r,div,T,srt,d1,d2,sig2,srt2,e1,e2,tbl;
+  const r2d = x => Math.round(x*100)/100;          // the d a student looks up
+  const n4  = x => Math.round(x*10000)/10000;      // N(d) as the table prints it
+  /* far enough from a .005 boundary that a small arithmetic wobble cannot move
+     the lookup to the neighbouring row */
+  const roundsCleanly = x => {
+    const h = x*100, f = h - Math.floor(h);
+    return Math.abs(f - 0.5) >= 0.15;
+  };
+  do {
+    S0  = pick([40,45,50,55,60,75]);
+    X   = Math.round(S0*pick([0.9,0.95,1.0,1.05,1.1])/5)*5;
+    sig = pick([0.25,0.3,0.4,0.5]);
+    r   = pick([0.02,0.03,0.04,0.05]);
+    div = pick([0,0,0.01,0.02]);
+    T   = pick([0.25,0.5,0.75,1]);
+    srt = sig*Math.sqrt(T);
+    d1  = (Math.log(S0/X) + (r - div + sig*sig/2)*T)/srt;
+    d2  = d1 - srt;
+    sig2 = sig + 0.10;
+    srt2 = sig2*Math.sqrt(T);
+    e1  = (Math.log(S0/X) + (r - div + sig2*sig2/2)*T)/srt2;
+    e2  = e1 - srt2;
+  } while (!([d1,d2,e1,e2].every(roundsCleanly) &&
+             [d1,d2,e1,e2].every(x => Math.abs(x) < 2.4)));
+
+  /* The lookup table: the four d values the problem needs, plus fillers, to ten rows.
+     Fillers are kept at least 0.03 away from every other row, which matters for more
+     than looks. If a near-miss like 0.61 sat next to a needed 0.62, a student who
+     rounded carelessly would read a plausible but wrong N(d) and never find out. With
+     the gap, a mis-rounded d is simply not in the table, so the slip is self-evident. */
+  const need = [...new Set([r2d(d1), r2d(d2), r2d(e1), r2d(e2)])];
+  const lo = Math.min(...need) - 0.45, hi = Math.max(...need) + 0.45;
+  const chosen = [...need];
+  let guard = 0;
+  while (chosen.length < 10 && guard++ < 800) {
+    const v = r2d(lo + Math.random()*(hi - lo));
+    if (Math.abs(v) < 3 && chosen.every(u => Math.abs(u - v) > 0.029)) chosen.push(v);
+  }
+  tbl = chosen.sort((a,b) => a-b);
+
+  const look = x => n4(normCdf(r2d(x)));           // what the student reads off
+  const Nd1 = look(d1), Nd2 = look(d2), Ne1 = look(e1), Ne2 = look(e2);
+  const dfR = Math.exp(-r*T), dfD = Math.exp(-div*T);
+  const C  = S0*dfD*Nd1 - X*dfR*Nd2;
+  const P  = X*dfR*(1-Nd2) - S0*dfD*(1-Nd1);
+  const C2 = S0*dfD*Ne1 - X*dfR*Ne2;
+
+  const tblHTML = `<table class="data">
+      <tr><th>d</th><th>N(d)</th></tr>
+      ${tbl.map(v=>`<tr><td>${v.toFixed(2)}</td><td>${d4(normCdf(v))}</td></tr>`).join('')}
+    </table>`;
+
   return {
     tag:'Black-Scholes',
     stem:`Use the Black-Scholes formula to value options on Northvale Pharma. Both the call and the
@@ -710,7 +764,10 @@ function blackScholes(){
         <tr><td>Standard deviation</td><td>${pc(sig*100)} per year</td></tr>
         <tr><td>Risk-free interest rate</td><td>${pc(r*100)} per year</td></tr>
         <tr><td>Dividend yield</td><td>${pc(div*100)} per year</td></tr>
-      </table>`,
+      </table>
+      Take the values of N(d) from this table. <b>Round each d you compute to two decimal
+      places</b>, then read N(d) off the matching row. Not every row is needed.
+      ${tblHTML}`,
     parts:[
       {key:'a-1', ask:'What is d&#8321;?',
        note:'Do not round intermediate calculations. Round your answer to 4 decimal places.',
@@ -719,21 +776,21 @@ function blackScholes(){
        note:'Do not round intermediate calculations. Round your answer to 4 decimal places.',
        label:'d₂', unit:'', ans:d2, tol:0.0003},
       {key:'b-1', ask:'What is N(d&#8321;)?',
-       note:'Round your answer to 4 decimal places.',
-       label:'N(d₁)', unit:'', ans:normCdf(d1), tol:0.0025},
+       note:'Round d&#8321; to 2 decimal places and take N(d&#8321;) from the table.',
+       label:'N(d₁)', unit:'', ans:Nd1, tol:0.0001},
       {key:'b-2', ask:'What is N(d&#8322;)?',
-       note:'Round your answer to 4 decimal places.',
-       label:'N(d₂)', unit:'', ans:normCdf(d2), tol:0.0025},
+       note:'Round d&#8322; to 2 decimal places and take N(d&#8322;) from the table.',
+       label:'N(d₂)', unit:'', ans:Nd2, tol:0.0001},
       {key:'c', ask:'What is the value of the call option?',
-       note:'Do not round intermediate calculations. Round your answer to 2 decimal places.',
-       label:'Call value', unit:'$', ans:C, tol:0.35},
+       note:'Use the N(d) values from the table. Round your answer to 2 decimal places.',
+       label:'Call value', unit:'$', ans:C, tol:0.015},
       {key:'d', ask:'What is the value of the put option?',
-       note:'Do not round intermediate calculations. Round your answer to 2 decimal places.',
-       label:'Put value', unit:'$', ans:P, tol:0.35},
+       note:'Use the N(d) values from the table. Round your answer to 2 decimal places.',
+       label:'Put value', unit:'$', ans:P, tol:0.015},
       {key:'e', ask:`What would the call be worth if the standard deviation were ${pc(sig2*100)}
               instead, everything else unchanged?`,
-       note:'Do not round intermediate calculations. Round your answer to 2 decimal places.',
-       label:'Call value', unit:'$', ans:C2, tol:0.35}
+       note:'The table covers this case too. Round your answer to 2 decimal places.',
+       label:'Call value', unit:'$', ans:C2, tol:0.015}
     ],
     explain:[
       `<span class="lbl">a.</span> With T = ${d2f(T)} years, &sigma;&radic;T = ${pc(sig*100)} &times;
@@ -744,36 +801,43 @@ function blackScholes(){
        &divide; ${d4(srt)} = <span class="ans">${d4(d1)}</span>`,
       `d<sub>2</sub> = d<sub>1</sub> &minus; &sigma;&radic;T = ${d4(d1)} &minus; ${d4(srt)} =
        <span class="ans">${d4(d2)}</span>`,
-      `<span class="lbl">b.</span> From the standard normal table, N(d<sub>1</sub>) =
-       <span class="ans">${d4(normCdf(d1))}</span> and N(d<sub>2</sub>) =
-       <span class="ans">${d4(normCdf(d2))}</span>.`,
-      `A printed table is indexed to two decimal places, so you will be reading off the nearest d
-       rather than the exact one. That is expected, and the answer boxes above allow for it. Excel
-       gives the exact figure with <code class="u">=NORMSDIST(d)</code>.`,
+      `<span class="lbl">b.</span> Round each one to two decimal places and find it in the table:
+       d<sub>1</sub> = ${d4(d1)} becomes ${r2d(d1).toFixed(2)}, and d<sub>2</sub> = ${d4(d2)}
+       becomes ${r2d(d2).toFixed(2)}.`,
+      `N(d<sub>1</sub>) = <span class="ans">${d4(Nd1)}</span> &nbsp;&nbsp;
+       N(d<sub>2</sub>) = <span class="ans">${d4(Nd2)}</span>`,
+      `N(d) is the probability that a standard normal variable comes in below d, so it always sits
+       between 0 and 1, and a larger d always gives a larger N(d).`,
       `<span class="lbl">c.</span> C = S<sub>0</sub>e<sup>&minus;&delta;T</sup>N(d<sub>1</sub>)
        &minus; Xe<sup>&minus;rT</sup>N(d<sub>2</sub>)`,
-      `= $${money(S0)} &times; ${d4(Math.exp(-div*T))} &times; ${d4(normCdf(d1))} &minus;
-       $${money(X)} &times; ${d4(Math.exp(-r*T))} &times; ${d4(normCdf(d2))}`,
-      `= $${money(S0*Math.exp(-div*T)*normCdf(d1))} &minus;
-       $${money(X*Math.exp(-r*T)*normCdf(d2))} = <span class="ans">$${money(C)}</span>`,
+      `= $${money(S0)} &times; ${d4(dfD)} &times; ${d4(Nd1)} &minus;
+       $${money(X)} &times; ${d4(dfR)} &times; ${d4(Nd2)}`,
+      `= $${money(S0*dfD*Nd1)} &minus; $${money(X*dfR*Nd2)} =
+       <span class="ans">$${money(C)}</span>`,
       `<span class="lbl">d.</span> The put formula uses the same two d values, but through
        N(&minus;d) rather than N(d), and the two terms change places:`,
       `P = Xe<sup>&minus;rT</sup>N(&minus;d<sub>2</sub>) &minus;
        S<sub>0</sub>e<sup>&minus;&delta;T</sup>N(&minus;d<sub>1</sub>)`,
-      `There is no need to look anything up a second time, because N(&minus;d) = 1 &minus; N(d):
-       N(&minus;d<sub>1</sub>) = 1 &minus; ${d4(normCdf(d1))} = ${d4(normCdf(-d1))} and
-       N(&minus;d<sub>2</sub>) = 1 &minus; ${d4(normCdf(d2))} = ${d4(normCdf(-d2))}.`,
-      `= $${money(X)} &times; ${d4(Math.exp(-r*T))} &times; ${d4(normCdf(-d2))} &minus;
-       $${money(S0)} &times; ${d4(Math.exp(-div*T))} &times; ${d4(normCdf(-d1))}`,
-      `= $${money(X*Math.exp(-r*T)*normCdf(-d2))} &minus;
-       $${money(S0*Math.exp(-div*T)*normCdf(-d1))} = <span class="ans">$${money(P)}</span>`,
-      `<span class="lbl">e.</span> Raising the standard deviation to ${pc(sig2*100)} lifts the call
-       value to <span class="ans">$${money(C2)}</span>, a rise of $${money(C2-C)}.`,
-      `Volatility raises an option&rsquo;s value because the payoff is one-sided. A wider spread of
-       possible outcomes improves the upside without worsening the downside, since the holder simply
-       walks away from bad outcomes. This asymmetry is why volatility is the one input that traders
-       argue about &mdash; the other five are observable. It raises the put&rsquo;s value too, for
-       exactly the same reason.`,
+      `Nothing new has to be looked up, because N(&minus;d) = 1 &minus; N(d):
+       N(&minus;d<sub>1</sub>) = 1 &minus; ${d4(Nd1)} = ${d4(1-Nd1)} and
+       N(&minus;d<sub>2</sub>) = 1 &minus; ${d4(Nd2)} = ${d4(1-Nd2)}.`,
+      `= $${money(X)} &times; ${d4(dfR)} &times; ${d4(1-Nd2)} &minus;
+       $${money(S0)} &times; ${d4(dfD)} &times; ${d4(1-Nd1)}`,
+      `= $${money(X*dfR*(1-Nd2))} &minus; $${money(S0*dfD*(1-Nd1))} =
+       <span class="ans">$${money(P)}</span>`,
+      `<span class="lbl">e.</span> Only &sigma; changes, so both d values have to be recomputed.
+       &sigma;&radic;T is now ${pc(sig2*100)} &times; &radic;${d2f(T)} = ${d4(srt2)}, giving
+       d<sub>1</sub> = ${d4(e1)} and d<sub>2</sub> = ${d4(e2)}, which round to
+       ${r2d(e1).toFixed(2)} and ${r2d(e2).toFixed(2)} in the table:
+       N(d<sub>1</sub>) = ${d4(Ne1)} and N(d<sub>2</sub>) = ${d4(Ne2)}.`,
+      `C = $${money(S0)} &times; ${d4(dfD)} &times; ${d4(Ne1)} &minus;
+       $${money(X)} &times; ${d4(dfR)} &times; ${d4(Ne2)} =
+       <span class="ans">$${money(C2)}</span>`,
+      `That is a rise of $${money(C2-C)}. Volatility raises an option&rsquo;s value because the
+       payoff is one-sided. A wider spread of possible outcomes improves the upside without
+       worsening the downside, since the holder simply walks away from bad outcomes. This asymmetry
+       is why volatility is the one input traders argue about &mdash; the other five are observable.
+       It raises the put&rsquo;s value too, for exactly the same reason.`,
       `Note that Black-Scholes prices <b>European</b> options only. It is built on the value at
        expiration and cannot represent a decision taken partway through, so an American option that
        might be exercised early has to be priced on a tree.`

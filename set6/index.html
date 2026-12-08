@@ -129,7 +129,7 @@
   <p>If you spot an error in any of the solutions, please email me (gxn13@psu.edu) as soon as possible and include a screenshot. The numbers change every time a problem is regenerated, so without one I cannot see the version you were looking at.</p>
   <h2 style="margin-top:14px">Before you start</h2>
   <ul class="tight">
-    <li>Unless a question says <i>contract</i>, every answer is for an option on a single share.</li>
+    <li>Unless a question says <i>contract</i>, every answer is on a per-share basis.</li>
     <li>One contract covers 100 shares. Questions that ask about a contract say so explicitly.</li>
     <li>Hedge ratios, d&#8321;, d&#8322; and N(d) are plain numbers, to 4 decimal places.</li>
     <li>Negative answers may be typed either way: <code class="u">-5.85</code> or <code class="u">(5.85)</code>.</li>
@@ -184,51 +184,71 @@ function payoffAndProfit(){
   const c1 = r2(bsCall(S0,X1,r,0,sig,T)), p1 = r2(bsPut(S0,X1,r,0,sig,T));
   const c2 = r2(bsCall(S0,X2,r,0,sig,T)), p2 = r2(bsPut(S0,X2,r,0,sig,T));
   const ST = S0 + pick([-14,-10,-6,6,10,14]);
-  const payC1 = Math.max(ST-X1,0), payP2 = Math.max(X2-ST,0), payC2 = Math.max(ST-X2,0);
+  const payC1 = Math.max(ST-X1,0), payP1 = Math.max(X1-ST,0);
+  const payC2 = Math.max(ST-X2,0), payP2 = Math.max(X2-ST,0);
   return {
     tag:'Payoff and profit',
     stem:`The table lists prices for options on Calderon Robotics, which is currently trading at
           $${money(S0)}. All the options expire on the same date.
       <table class="data">
-        <tr><th>Strike</th><th>Call</th><th>Put</th></tr>
+        <tr><th>Exercise price</th><th>Call</th><th>Put</th></tr>
         <tr><td>$${money(X1)}</td><td>$${money(c1)}</td><td>$${money(p1)}</td></tr>
         <tr><td>$${money(X2)}</td><td>$${money(c2)}</td><td>$${money(p2)}</td></tr>
       </table>
-      Suppose the share price on the expiration date turns out to be $${money(ST)}. Each answer below
-      is for an option on a single share.`,
+      Suppose the share price on the expiration date turns out to be $${money(ST)}. You hold each of
+      the four options below. Every answer is on a per-share basis.`,
     parts:[
-      {key:'a-1', ask:`What is the payoff on the call struck at $${money(X1)}?`,
+      {key:'a-1', ask:`What is the payoff on the call with the exercise price of $${money(X1)}?`,
        note:'Round your answer to 2 decimal places.',
        label:'Payoff', unit:'$', ans:payC1, tol:0.01},
       {key:'a-2', ask:'What is the profit or loss on that position?',
        note:'Indicate a loss with a minus sign. Round your answer to 2 decimal places.',
        label:'Profit or loss', unit:'$', ans:payC1-c1, tol:0.01},
-      {key:'b-1', ask:`What is the payoff on the call struck at $${money(X2)}?`,
+      {key:'b-1', ask:`What is the payoff on the call with the exercise price of $${money(X2)}?`,
        note:'Round your answer to 2 decimal places.',
        label:'Payoff', unit:'$', ans:payC2, tol:0.01},
       {key:'b-2', ask:'What is the profit or loss on that position?',
        note:'Indicate a loss with a minus sign. Round your answer to 2 decimal places.',
        label:'Profit or loss', unit:'$', ans:payC2-c2, tol:0.01},
-      {key:'c-1', ask:`What is the payoff on the put struck at $${money(X2)}?`,
+      {key:'c-1', ask:`What is the payoff on the put with the exercise price of $${money(X2)}?`,
        note:'Round your answer to 2 decimal places.',
        label:'Payoff', unit:'$', ans:payP2, tol:0.01},
       {key:'c-2', ask:'What is the profit or loss on that position?',
        note:'Indicate a loss with a minus sign. Round your answer to 2 decimal places.',
-       label:'Profit or loss', unit:'$', ans:payP2-p2, tol:0.01}
+       label:'Profit or loss', unit:'$', ans:payP2-p2, tol:0.01},
+      {key:'d-1', ask:`What is the payoff on the put with the exercise price of $${money(X1)}?`,
+       note:'Round your answer to 2 decimal places.',
+       label:'Payoff', unit:'$', ans:payP1, tol:0.01},
+      {key:'d-2', ask:'What is the profit or loss on that position?',
+       note:'Indicate a loss with a minus sign. Round your answer to 2 decimal places.',
+       label:'Profit or loss', unit:'$', ans:payP1-p1, tol:0.01}
     ],
     explain:[
-      `Keep the two ideas apart. The <b>payoff</b> is what the option is worth at expiration and can
-       never be negative. The <b>profit</b> subtracts what you paid for it, and often is negative.`,
-      `A call pays max(S<sub>T</sub> &minus; X, 0); a put pays max(X &minus; S<sub>T</sub>, 0).`,
-      `<span class="lbl">a.</span> Call at $${money(X1)}: payoff = max($${money(ST)} &minus;
-       $${money(X1)}, 0) = <span class="ans">$${money(payC1)}</span>. Profit = $${money(payC1)}
+      `Keep the two ideas apart. The <b>payoff</b> is what the option is worth at expiration and, to
+       the holder, can never be negative. The <b>profit</b> subtracts what you paid for it, and
+       often is negative.`,
+      `To the holder, a call pays Max(0, S<sub>T</sub> &minus; X) and a put pays
+       Max(0, X &minus; S<sub>T</sub>).`,
+      `<span class="lbl">a.</span> Call at $${money(X1)}: payoff = Max(0, $${money(ST)} &minus;
+       $${money(X1)}) = <span class="ans">$${money(payC1)}</span>. Profit = $${money(payC1)}
        &minus; $${money(c1)} = <span class="ans">$${money(payC1-c1)}</span>`,
-      `<span class="lbl">b.</span> Call at $${money(X2)}: payoff = max($${money(ST)} &minus;
-       $${money(X2)}, 0) = <span class="ans">$${money(payC2)}</span>. Profit = $${money(payC2)}
+      `<span class="lbl">b.</span> Call at $${money(X2)}: payoff = Max(0, $${money(ST)} &minus;
+       $${money(X2)}) = <span class="ans">$${money(payC2)}</span>. Profit = $${money(payC2)}
        &minus; $${money(c2)} = <span class="ans">$${money(payC2-c2)}</span>`,
-      `<span class="lbl">c.</span> Put at $${money(X2)}: payoff = max($${money(X2)} &minus;
-       $${money(ST)}, 0) = <span class="ans">$${money(payP2)}</span>. Profit = $${money(payP2)}
+      `<span class="lbl">c.</span> Put at $${money(X2)}: payoff = Max(0, $${money(X2)} &minus;
+       $${money(ST)}) = <span class="ans">$${money(payP2)}</span>. Profit = $${money(payP2)}
        &minus; $${money(p2)} = <span class="ans">$${money(payP2-p2)}</span>`,
+      `<span class="lbl">d.</span> Put at $${money(X1)}: payoff = Max(0, $${money(X1)} &minus;
+       $${money(ST)}) = <span class="ans">$${money(payP1)}</span>. Profit = $${money(payP1)}
+       &minus; $${money(p1)} = <span class="ans">$${money(payP1-p1)}</span>`,
+      `Lay the four together and the pattern is the point. A call and a put at the same exercise
+       price can never both finish in the money, so at most two of these four can pay anything.
+       Here ${(()=>{const paid=[[`the $${money(X1)} call`,payC1>0],[`the $${money(X2)} call`,payC2>0],
+             [`the $${money(X2)} put`,payP2>0],[`the $${money(X1)} put`,payP1>0]]
+             .filter(x=>x[1]).map(x=>x[0]);
+         return paid.length===1 ? `only ${paid[0]} paid anything`
+              : `${paid.join(' and ')} paid`;})()}, and the rest expired worthless. A positive
+       payoff still does not guarantee a profit &mdash; it has to clear the premium first.`,
       `${payC2===0
         ? `Notice that the $${money(X2)} call expired worthless. You would not exercise it: buying at
            $${money(X2)} when the market offers $${money(ST)} makes no sense. The loss is capped at
@@ -241,8 +261,7 @@ function payoffAndProfit(){
     ]
   };
 },
-
-/* 2 — the writer’s side: moneyness, break-even, one contract ---------- */
+/* 2 — the writer’s side: moneyness, break-even, writing a call and a put */
 function writerSide(){
   const S0   = pick([48,56,64,72,85,96]);
   const step = pick([4,5,6,8]);
@@ -253,22 +272,23 @@ function writerSide(){
   const T    = pick([0.25,0.5]);
   const c    = r2(bsCall(S0,X,r,0,sig,T));
   const p    = r2(bsPut (S0,X,r,0,sig,T));
-  const ST   = X + pick([-8,-4,2,6,10,14]);
-  const callPay = Math.max(ST-X,0);
-  const wProfit = (c - callPay)*100;
+  const ST   = X + pick([-14,-10,-6,-3,3,6,10,14]);   // half below X, half above
+  const callPay = Math.max(ST-X,0), putPay = Math.max(X-ST,0);
+  const wCall = (c - callPay)*100;
+  const wPut  = (p - putPay)*100;
   const mon  = ['in the money','at the money','out of the money'];
   const aC = shuffle(mon.map(m=>[m, m===(high?'out of the money':'in the money')]));
   const aP = shuffle(mon.map(m=>[m, m===(high?'in the money':'out of the money')]));
   return {
     tag:'The writer’s side',
-    stem:`Wrenfield Motors is trading at $${money(S0)}. A call option struck at $${money(X)} is
-          quoted at $${money(c)} and a put option struck at $${money(X)} is quoted at
-          $${money(p)}. Both expire on the same date. Premiums are quoted per share, and one
-          contract covers 100 shares.`,
+    stem:`Wrenfield Motors is trading at $${money(S0)}. A call option with an exercise price of
+          $${money(X)} is quoted at $${money(c)}, and a put option with the same exercise price is
+          quoted at $${money(p)}. Both expire on the same date. Premiums are quoted per share, and
+          one contract covers 100 shares.`,
     parts:[
-      {key:'a-1', ask:`Right now, is the $${money(X)} call in the money, at the money, or out of the money?`,
+      {key:'a-1', ask:'Right now, is the call in the money, at the money, or out of the money?',
        type:'mc', options:aC.map(o=>o[0]), ansIdx:aC.findIndex(o=>o[1])},
-      {key:'a-2', ask:`And the $${money(X)} put?`,
+      {key:'a-2', ask:'And the put?',
        type:'mc', options:aP.map(o=>o[0]), ansIdx:aP.findIndex(o=>o[1])},
       {key:'b-1', ask:'What is the break-even stock price for the buyer of the call?',
        note:'Round your answer to 2 decimal places.',
@@ -279,16 +299,23 @@ function writerSide(){
       {key:'c', ask:`You <b>write</b> one call contract. What is your profit if Wrenfield Motors
               finishes at $${money(ST)} on the expiration date?`,
        note:'Indicate a loss with a minus sign. Round your answer to 2 decimal places.',
-       label:'Profit', unit:'$', ans:wProfit, tol:0.01},
-      {key:'d', ask:'What is the most you could make from writing that call contract?',
+       label:'Profit', unit:'$', ans:wCall, tol:0.01},
+      {key:'d', ask:`Separately, you <b>write</b> one put contract. What is your profit if the stock
+              finishes at $${money(ST)}?`,
+       note:'Indicate a loss with a minus sign. Round your answer to 2 decimal places.',
+       label:'Profit', unit:'$', ans:wPut, tol:0.01},
+      {key:'e', ask:'What is the most you could make from writing that put contract?',
        note:'Round your answer to 2 decimal places.',
-       label:'Maximum profit', unit:'$', ans:c*100, tol:0.01}
+       label:'Maximum profit', unit:'$', ans:p*100, tol:0.01},
+      {key:'f', ask:'What is the most you could lose from writing that put contract?',
+       note:'Enter the amount as a positive value. Round your answer to 2 decimal places.',
+       label:'Maximum loss', unit:'$', ans:(X-p)*100, tol:0.01}
     ],
     explain:[
       `<span class="lbl">a.</span> Moneyness asks only whether exercising right now would pay
        anything &mdash; the premium does not enter. A call is in the money when S &gt; X, a put when
        S &lt; X.`,
-      `With the stock at $${money(S0)} and a strike of $${money(X)}, the call is
+      `With the stock at $${money(S0)} and an exercise price of $${money(X)}, the call is
        <span class="ans">${high?'out of the money':'in the money'}</span> and the put is
        <span class="ans">${high?'in the money':'out of the money'}</span>.`,
       `<span class="lbl">b.</span> Break-even is where the payoff exactly covers the premium:`,
@@ -299,24 +326,34 @@ function writerSide(){
        other&rsquo;s loss, so the two profit lines are mirror images and they cross the axis
        together.`,
       `<span class="lbl">c.</span> The writer collects the premium up front and then owes the
-       payoff, so the writer&rsquo;s profit is the buyer&rsquo;s profit with the sign reversed:`,
-      `Profit per share = premium &minus; payoff = $${money(c)} &minus; max($${money(ST)} &minus;
-       $${money(X)}, 0) = $${money(c)} &minus; $${money(callPay)} = $${money(c-callPay)}`,
-      `Per contract: $${money(c-callPay)} &times; 100 = <span class="ans">$${money(wProfit)}</span>`,
-      `${callPay===0
-        ? `The call finished out of the money, so it was never exercised and the writer simply keeps
-           the premium.`
-        : `The call finished in the money, so the writer had to deliver. ${c-callPay>=0
-            ? `The payoff of $${money(callPay)} was still smaller than the $${money(c)} premium
-               collected, so the position made money anyway.`
-            : `The payoff of $${money(callPay)} exceeded the $${money(c)} premium collected, so the
-               position lost money.`}`}`,
-      `<span class="lbl">d.</span> The best case for a writer is that the option expires worthless.
-       Nothing is owed and the whole premium is kept:`,
-      `$${money(c)} &times; 100 = <span class="ans">$${money(c*100)}</span>`,
-      `Notice how lopsided writing is. The most the writer can make is the premium, which is fixed
-       and known today; the most the writer can lose has no bound, because a share price has no
-       ceiling. The buyer faces exactly the reverse.`
+       payoff, so the writer&rsquo;s profit is the premium less what the option pays the holder:`,
+      `Profit per share = premium &minus; Max(0, S<sub>T</sub> &minus; X) = $${money(c)} &minus;
+       Max(0, $${money(ST)} &minus; $${money(X)}) = $${money(c)} &minus; $${money(callPay)} =
+       $${money(c-callPay)}`,
+      `Per contract: $${money(c-callPay)} &times; 100 = <span class="ans">$${money(wCall)}</span>`,
+      `<span class="lbl">d.</span> Writing the put works the same way, with the put&rsquo;s payoff:`,
+      `Profit per share = premium &minus; Max(0, X &minus; S<sub>T</sub>) = $${money(p)} &minus;
+       Max(0, $${money(X)} &minus; $${money(ST)}) = $${money(p)} &minus; $${money(putPay)} =
+       $${money(p-putPay)}`,
+      `Per contract: $${money(p-putPay)} &times; 100 = <span class="ans">$${money(wPut)}</span>`,
+      `${(callPay===0)!==(putPay===0)
+        ? `At $${money(ST)} only one of the two was exercised, so one position kept its whole
+           premium and the other had to pay out. Writing a call and writing a put are bets in
+           opposite directions.`
+        : `At $${money(ST)} the stock finished exactly at the exercise price, so neither option was
+           worth exercising and both writers kept their premiums.`}`,
+      `<span class="lbl">e.</span> The best case for any writer is that the option expires
+       worthless. Nothing is owed and the whole premium is kept:`,
+      `$${money(p)} &times; 100 = <span class="ans">$${money(p*100)}</span>`,
+      `<span class="lbl">f.</span> The worst case for a put writer is the stock going to zero. You
+       would have to buy at $${money(X)} something worth nothing, against the $${money(p)} premium
+       already collected:`,
+      `($${money(X)} &minus; $${money(p)}) &times; 100 =
+       <span class="ans">$${money((X-p)*100)}</span>`,
+      `The two writing positions are not symmetric, and this is the comparison worth carrying away.
+       A put writer&rsquo;s loss is <b>bounded</b>, because a share price cannot fall below zero. A
+       call writer&rsquo;s loss has no bound at all, because there is no ceiling on a share price.
+       Both collect a maximum profit of just the premium.`
     ]
   };
 },
@@ -355,7 +392,7 @@ function intrinsicTime(){
     explain:[
       `An option&rsquo;s price splits into two pieces: what it would be worth if it had to be
        exercised right now, and everything else.`,
-      `<span class="lbl">a.</span> Intrinsic value of the call = max(S<sub>0</sub> &minus; X, 0) =
+      `<span class="lbl">a.</span> Intrinsic value of the call = Max(0, S<sub>0</sub> &minus; X) =
        max($${money(S0)} &minus; $${money(Xc)}, 0) = <span class="ans">$${money(ivC)}</span>`,
       `Time value = price &minus; intrinsic value = $${money(C)} &minus; $${money(ivC)} =
        <span class="ans">$${money(C-ivC)}</span>`,
@@ -437,9 +474,9 @@ function binomialCall(){
        whatever the written call brings in. Setting cost equal to value:`,
       `${d4(H)} &times; $${money(S0)} &minus; C = $${money(pv)}, so
        C = $${money(H*S0)} &minus; $${money(pv)} = <span class="ans">$${money(C)}</span>`,
-      `Notice what never entered the calculation: the probability of the stock rising, and any view
-       about its expected return. Two assets that can be combined into a riskless position must be
-       priced consistently with each other regardless of what anyone expects.`
+      `The portfolio you just built has the same value whichever way the stock moves, so it carries
+       no risk at all. That is why it can be discounted at the risk-free rate, and it is the step
+       that turns a question about an option into ordinary present-value arithmetic.`
     ]
   };
 },
@@ -511,82 +548,99 @@ function binomialPut(){
 
 /* 6 — two-period binomial tree ---------------------------------------- */
 function twoPeriodBinomial(){
-  let S0,u,d,X,r,Suu,Sud,Sdd,Cuu,Cud,Cdd,Cu,Cd,C;
+  let S0,u,d,X,r,Su,Sd,Suu,Sud,Sdd,Cuu,Cud,Cdd,Cu,Cd,C;
   do {
     S0 = pick([40,50,60,80]);
     u  = pick([1.2,1.25,1.3,1.5]);
     d  = pick([0.7,0.75,0.8]);
     r  = pick([0.05,0.08,0.10]);
     X  = Math.round(S0*pick([0.95,1.0,1.05])/5)*5;
+    Su = S0*u; Sd = S0*d;
     Suu = S0*u*u; Sud = S0*u*d; Sdd = S0*d*d;
     Cuu = Math.max(Suu-X,0); Cud = Math.max(Sud-X,0); Cdd = Math.max(Sdd-X,0);
     Cu = oneStep(S0*u, Suu, Sud, Cuu, Cud, r);
     Cd = oneStep(S0*d, Sud, Sdd, Cud, Cdd, r);
     C  = oneStep(S0,   S0*u, S0*d, Cu, Cd, r);
-  } while (!(Cuu > 0 && Cdd === 0 && Cu > 0.2 && Cd >= 0 && C > 0.2));
+  } while (!(Cuu > 0 && Cdd === 0 && Cu > 0.2 && Cd >= 0 && C > 0.2 &&
+             [Su,Sd,Suu,Sud,Sdd,Cuu,Cud,Cdd].every(isCents)));
   return {
     tag:'Two-period binomial tree',
     stem:`Ashcombe Energy trades at $${money(S0)}. In each of the next two periods its price will
-          either be multiplied by ${u.toFixed(2)} or by ${d.toFixed(2)}. The risk-free rate is
-          ${pc(r*100)} per period. Consider a call option with an exercise price of $${money(X)}
-          expiring at the end of the second period.
+          either be multiplied by ${fac(u)} (an up move, <b>u</b>) or by ${fac(d)} (a down move,
+          <b>d</b>). The risk-free rate is ${pc(r*100)} per period. Consider a <b>European call</b>
+          option with an exercise price of $${money(X)} expiring at the end of the second period.
       <table class="data">
-        <tr><th>After two periods</th><th>Stock price</th><th>Call payoff</th></tr>
-        <tr><td>Up, up</td><td>$${money(Suu)}</td><td>$${money(Cuu)}</td></tr>
-        <tr><td>Up then down</td><td>$${money(Sud)}</td><td>$${money(Cud)}</td></tr>
-        <tr><td>Down, down</td><td>$${money(Sdd)}</td><td>$${money(Cdd)}</td></tr>
+        <tr><th colspan="2">After one period</th><th colspan="2">After two periods</th></tr>
+        <tr><th>Node</th><th>Stock price</th><th>Node</th><th>Stock price</th></tr>
+        <tr><td><b>u</b></td><td>$${money(Su)}</td><td><b>uu</b></td><td>$${money(Suu)}</td></tr>
+        <tr><td><b>d</b></td><td>$${money(Sd)}</td><td><b>ud</b></td><td>$${money(Sud)}</td></tr>
+        <tr><td></td><td></td><td><b>dd</b></td><td>$${money(Sdd)}</td></tr>
       </table>`,
     parts:[
-      {key:'a', ask:`What is the call worth after one period if the stock has gone up, to
-              $${money(S0*u)}?`,
+      {key:'a-1', ask:`The option expires at the end of the second period. What is the call&rsquo;s
+              payoff at node <b>uu</b>, where the stock is $${money(Suu)}?`,
+       note:'Round your answer to 2 decimal places.',
+       label:'Payoff at uu', unit:'$', ans:Cuu, tol:0.01},
+      {key:'a-2', ask:`What is the payoff at node <b>ud</b>, where the stock is $${money(Sud)}?`,
+       note:'Round your answer to 2 decimal places.',
+       label:'Payoff at ud', unit:'$', ans:Cud, tol:0.01},
+      {key:'a-3', ask:`What is the payoff at node <b>dd</b>, where the stock is $${money(Sdd)}?`,
+       note:'Round your answer to 2 decimal places.',
+       label:'Payoff at dd', unit:'$', ans:Cdd, tol:0.01},
+      {key:'b', ask:`What is the call worth at node <b>u</b>, where the stock is $${money(Su)}?`,
        note:'Do not round intermediate calculations. Round your answer to 2 decimal places.',
-       label:'Call value', unit:'$', ans:Cu, tol:0.01},
-      {key:'b', ask:`What is it worth after one period if the stock has gone down, to
-              $${money(S0*d)}?`,
+       label:'Value at u', unit:'$', ans:Cu, tol:0.01},
+      {key:'c', ask:`What is the call worth at node <b>d</b>, where the stock is $${money(Sd)}?`,
        note:'Do not round intermediate calculations. Round your answer to 2 decimal places.',
-       label:'Call value', unit:'$', ans:Cd, tol:0.01},
-      {key:'c', ask:'What is the call worth today?',
+       label:'Value at d', unit:'$', ans:Cd, tol:0.01},
+      {key:'d', ask:'What is the call worth today?',
        note:'Do not round intermediate calculations. Round your answer to 2 decimal places.',
-       label:'Call value', unit:'$', ans:C, tol:0.015}
+       label:'Value today', unit:'$', ans:C, tol:0.015}
     ],
     explain:[
       `A two-period tree is not a new method. It is the one-period calculation done three times,
        working backwards from expiration, because at every node you can build a fresh perfect hedge.`,
-      `<span class="lbl">a.</span> Stand at the up node, where the stock is $${money(S0*u)} and will
-       go to $${money(Suu)} or $${money(Sud)}. The call will then be worth $${money(Cuu)} or
-       $${money(Cud)}.`,
+      `<span class="lbl">a.</span> Start at expiration, where the call is worth
+       Max(0, S<sub>T</sub> &minus; X) and nothing else matters:`,
+      `<table class="data">
+         <tr><th>Node</th><th>Stock price</th><th>Call payoff</th></tr>
+         <tr><td><b>uu</b></td><td>$${money(Suu)}</td><td>Max(0, $${money(Suu)} &minus; $${money(X)}) = <span class="ans">$${money(Cuu)}</span></td></tr>
+         <tr><td><b>ud</b></td><td>$${money(Sud)}</td><td>Max(0, $${money(Sud)} &minus; $${money(X)}) = <span class="ans">$${money(Cud)}</span></td></tr>
+         <tr><td><b>dd</b></td><td>$${money(Sdd)}</td><td>Max(0, $${money(Sdd)} &minus; $${money(X)}) = <span class="ans">$${money(Cdd)}</span></td></tr>
+       </table>`,
+      `<span class="lbl">b.</span> Stand at node <b>u</b>, where the stock is $${money(Su)} and will
+       go to $${money(Suu)} or $${money(Sud)}, with the call then worth $${money(Cuu)} or
+       $${money(Cud)}. Price it as an ordinary one-period problem:`,
       `H = ($${money(Cuu)} &minus; $${money(Cud)}) &divide; ($${money(Suu)} &minus; $${money(Sud)}) =
        ${d4((Cuu-Cud)/(Suu-Sud))}. The hedged payoff is $${money((Cuu-Cud)/(Suu-Sud)*Sud-Cud)}, worth
        $${money(((Cuu-Cud)/(Suu-Sud)*Sud-Cud)/(1+r))} today, so`,
-      `C<sub>u</sub> = ${d4((Cuu-Cud)/(Suu-Sud))} &times; $${money(S0*u)} &minus;
+      `C<sub>u</sub> = ${d4((Cuu-Cud)/(Suu-Sud))} &times; $${money(Su)} &minus;
        $${money(((Cuu-Cud)/(Suu-Sud)*Sud-Cud)/(1+r))} = <span class="ans">$${money(Cu)}</span>`,
-      `<span class="lbl">b.</span> The same calculation at the down node, where the stock is
-       $${money(S0*d)} and goes to $${money(Sud)} or $${money(Sdd)}, gives
+      `<span class="lbl">c.</span> The same calculation at node <b>d</b>, where the stock is
+       $${money(Sd)} and goes to $${money(Sud)} or $${money(Sdd)}, gives
        C<sub>d</sub> = <span class="ans">$${money(Cd)}</span>.`,
       `${Cd===0
-        ? `Here it comes out at zero: from the down node the call cannot finish in the money at all,
+        ? `Here it comes out at zero: from node <b>d</b> the call cannot finish in the money at all,
            so it is already worthless.`
         : `The call still has value here because the up move could yet rescue it.`}`,
-      `<span class="lbl">c.</span> Now treat C<sub>u</sub> = $${money(Cu)} and C<sub>d</sub> =
+      `<span class="lbl">d.</span> Now treat C<sub>u</sub> = $${money(Cu)} and C<sub>d</sub> =
        $${money(Cd)} as the payoffs of a one-period problem on a stock that goes from $${money(S0)}
-       to $${money(S0*u)} or $${money(S0*d)}:`,
-      `H = ($${money(Cu)} &minus; $${money(Cd)}) &divide; ($${money(S0*u)} &minus; $${money(S0*d)}) =
-       ${d4((Cu-Cd)/(S0*u-S0*d))}, giving C =
-       <span class="ans">$${money(C)}</span>`,
+       to $${money(Su)} or $${money(Sd)}:`,
+      `H = ($${money(Cu)} &minus; $${money(Cd)}) &divide; ($${money(Su)} &minus; $${money(Sd)}) =
+       ${d4((Cu-Cd)/(Su-Sd))}, giving C = <span class="ans">$${money(C)}</span>`,
       `Each step needs its own hedge ratio, which is why the strategy is called dynamic hedging: the
        replicating portfolio has to be rebalanced as the stock moves and time passes.`
     ]
   };
 },
-
 /* 7 — American put on a two-period tree: early exercise -------------- */
 function americanPut(){
   let S0,u,d,X,r,Su,Sd,Suu,Sud,Sdd,Puu,Pud,Pdd,Pu,PdHold,PdEx,Pamer,Peuro,prem;
   do {
-    [u,d] = pick([[2,0.5],[1.6,0.625],[1.25,0.8]]);
+    [u,d] = pick([[2,0.5],[1.6,0.625],[1.25,0.8]]);   // u*d = 1, so the middle node returns to S0
     S0 = pick([40,48,50,60,64,80,100,120]);
     r  = pick([0.05,0.08,0.10,0.12]);
-    X  = S0;                                  // at the money today, as in class
+    X  = S0 + pick([0,0,2,4,5,6,8,10]);
     Su = S0*u; Sd = S0*d;
     Suu = S0*u*u; Sud = S0*u*d; Sdd = S0*d*d;
     Puu = Math.max(X-Suu,0); Pud = Math.max(X-Sud,0); Pdd = Math.max(X-Sdd,0);
@@ -597,39 +651,54 @@ function americanPut(){
     Peuro = oneStep(S0, Su, Sd, Pu, PdHold, r);
     prem = Pamer - Peuro;
   } while (!(
-    Puu === 0 && Pud === 0 && Pdd > 0.5 &&      // the put is alive only after two down moves
-    PdEx > PdHold + 0.4 &&                      // early exercise really does bind, visibly
-    Peuro > 0.5 && prem > 0.15 &&               // nothing degenerate
-    [Su,Sd,Suu,Sud,Sdd,Pdd,PdEx].every(isCents) // every printed figure is a whole number of cents
+    X <= 1.15*S0 && Puu === 0 && Pdd > 0.5 &&
+    PdEx > PdHold + 0.4 &&        // early exercise at node d really does bind, visibly
+    X - Su < 0 &&                 // the put is out of the money at node u, so no choice there
+    X - S0 < Pamer - 0.1 &&       // and holding today beats exercising today
+    Peuro > 0.5 && prem > 0.15 &&
+    [Su,Sd,Suu,Sud,Sdd,Puu,Pud,Pdd,PdEx].every(isCents)
   ));
+  const Hd = (Pud-Pdd)/(Sud-Sdd), aHd = Math.abs(Hd);
+  const certD = aHd*Sud + Pud;
   return {
     tag:'American put, early exercise',
     stem:`Alderton Pharma trades at $${money(S0)}. In each of the next two periods its price will
-          either be multiplied by ${fac(u)} or by ${fac(d)}. The risk-free rate is
-          ${pc(r*100)} per period. Consider an <b>American</b> put option with an exercise price of
-          $${money(X)} expiring at the end of the second period, which may be exercised at any node.
+          either be multiplied by ${fac(u)} (an up move, <b>u</b>) or by ${fac(d)} (a down move,
+          <b>d</b>). The risk-free rate is ${pc(r*100)} per period. Consider an <b>American put</b>
+          option with an exercise price of $${money(X)} expiring at the end of the second period,
+          which may be exercised at any node.
       <table class="data">
-        <tr><th></th><th>Stock price</th><th>Put payoff if exercised</th></tr>
-        <tr><td>Up, up</td><td>$${money(Suu)}</td><td>$${money(Puu)}</td></tr>
-        <tr><td>Up then down</td><td>$${money(Sud)}</td><td>$${money(Pud)}</td></tr>
-        <tr><td>Down, down</td><td>$${money(Sdd)}</td><td>$${money(Pdd)}</td></tr>
+        <tr><th colspan="2">After one period</th><th colspan="2">After two periods</th></tr>
+        <tr><th>Node</th><th>Stock price</th><th>Node</th><th>Stock price</th></tr>
+        <tr><td><b>u</b></td><td>$${money(Su)}</td><td><b>uu</b></td><td>$${money(Suu)}</td></tr>
+        <tr><td><b>d</b></td><td>$${money(Sd)}</td><td><b>ud</b></td><td>$${money(Sud)}</td></tr>
+        <tr><td></td><td></td><td><b>dd</b></td><td>$${money(Sdd)}</td></tr>
       </table>`,
     parts:[
-      {key:'a', ask:`What is the put worth after one period if the stock has gone up, to
-              $${money(Su)}?`,
+      {key:'a-1', ask:`The option expires at the end of the second period. What is the put&rsquo;s
+              payoff at node <b>uu</b>, where the stock is $${money(Suu)}?`,
        note:'Round your answer to 2 decimal places.',
-       label:'Value at the up node', unit:'$', ans:Pu, tol:0.01},
-      {key:'b', ask:`After one down move the stock is $${money(Sd)}. What is the put worth at that
-              node <b>if you hold it</b> for the second period?`,
+       label:'Payoff at uu', unit:'$', ans:Puu, tol:0.01},
+      {key:'a-2', ask:`What is the payoff at node <b>ud</b>, where the stock is $${money(Sud)}?`,
+       note:'Round your answer to 2 decimal places.',
+       label:'Payoff at ud', unit:'$', ans:Pud, tol:0.01},
+      {key:'a-3', ask:`What is the payoff at node <b>dd</b>, where the stock is $${money(Sdd)}?`,
+       note:'Round your answer to 2 decimal places.',
+       label:'Payoff at dd', unit:'$', ans:Pdd, tol:0.01},
+      {key:'b', ask:`What is the put worth at node <b>u</b>, where the stock is $${money(Su)}?`,
+       note:'Do not round intermediate calculations. Round your answer to 2 decimal places.',
+       label:'Value at u', unit:'$', ans:Pu, tol:0.02},
+      {key:'c-1', ask:`At node <b>d</b> the stock is $${money(Sd)}. What is the put worth there
+              <b>if you hold it</b> for the second period?`,
        note:'Do not round intermediate calculations. Round your answer to 2 decimal places.',
        label:'Value if held', unit:'$', ans:PdHold, tol:0.01},
-      {key:'c', ask:'What would you get by exercising the put at that same node instead?',
+      {key:'c-2', ask:'What would you get by exercising the put at that same node instead?',
        note:'Round your answer to 2 decimal places.',
        label:'Value if exercised', unit:'$', ans:PdEx, tol:0.01},
       {key:'d', ask:'What is the American put worth today?',
        note:'Do not round intermediate calculations. Round your answer to 2 decimal places.',
        label:'American put', unit:'$', ans:Pamer, tol:0.01},
-      {key:'e', ask:`What would an otherwise identical <b>European</b> put be worth today?`,
+      {key:'e', ask:'What would an otherwise identical <b>European</b> put be worth today?',
        note:'Do not round intermediate calculations. Round your answer to 2 decimal places.',
        label:'European put', unit:'$', ans:Peuro, tol:0.015},
       {key:'f', ask:'What is the early-exercise premium &mdash; the value of the right to exercise early?',
@@ -641,27 +710,36 @@ function americanPut(){
        that at every node you compare two numbers &mdash; what the option is worth if you keep it,
        and what you would get by exercising on the spot &mdash; and the option is worth the larger
        of the two.`,
-      `<span class="lbl">a.</span> From the up node the stock goes to $${money(Suu)} or
-       $${money(Sud)}, and the put pays nothing at either. Both strikes are below $${money(X)}, so
-       there is nothing left for the put to collect and no reason to exercise:`,
-      `P<sub>u</sub> = <span class="ans">$${money(Pu)}</span>`,
-      `<span class="lbl">b.</span> Now stand at the down node, where the stock is $${money(Sd)} and
-       will go to $${money(Sud)} or $${money(Sdd)}, with the put paying $${money(Pud)} or
-       $${money(Pdd)}. Price it the way you would price any one-period put, with a perfect hedge:`,
+      `<span class="lbl">a.</span> At expiration the put is worth Max(0, X &minus; S<sub>T</sub>):`,
+      `<table class="data">
+         <tr><th>Node</th><th>Stock price</th><th>Put payoff</th></tr>
+         <tr><td><b>uu</b></td><td>$${money(Suu)}</td><td>Max(0, $${money(X)} &minus; $${money(Suu)}) = <span class="ans">$${money(Puu)}</span></td></tr>
+         <tr><td><b>ud</b></td><td>$${money(Sud)}</td><td>Max(0, $${money(X)} &minus; $${money(Sud)}) = <span class="ans">$${money(Pud)}</span></td></tr>
+         <tr><td><b>dd</b></td><td>$${money(Sdd)}</td><td>Max(0, $${money(X)} &minus; $${money(Sdd)}) = <span class="ans">$${money(Pdd)}</span></td></tr>
+       </table>`,
+      `<span class="lbl">b.</span> At node <b>u</b> the stock is $${money(Su)}, above the
+       $${money(X)} exercise price, so exercising there is worth nothing and the only question is
+       what holding is worth. The stock goes on to $${money(Suu)} or $${money(Sud)}, where the put
+       pays $${money(Puu)} or $${money(Pud)}:`,
+      `${Pu === 0
+        ? `Both are zero, so there is nothing left for the put to collect from this node:
+           P<sub>u</sub> = <span class="ans">$${money(Pu)}</span>`
+        : `H = ($${money(Puu)} &minus; $${money(Pud)}) &divide; ($${money(Suu)} &minus;
+           $${money(Sud)}) = ${d4((Puu-Pud)/(Suu-Sud))}, and running the one-period calculation
+           gives P<sub>u</sub> = <span class="ans">$${money(Pu)}</span>`}`,
+      `<span class="lbl">c.</span> Now node <b>d</b>, the one that matters. Holding means pricing a
+       one-period put on a stock at $${money(Sd)} going to $${money(Sud)} or $${money(Sdd)}, where
+       the put pays $${money(Pud)} or $${money(Pdd)}:`,
       `H = ($${money(Pud)} &minus; $${money(Pdd)}) &divide; ($${money(Sud)} &minus; $${money(Sdd)})
-       = ${d4((Pud-Pdd)/(Sud-Sdd))}`,
-      `Hold ${d4(Math.abs((Pud-Pdd)/(Sud-Sdd)))} shares together with one put. The portfolio is
-       worth $${money(Math.abs((Pud-Pdd)/(Sud-Sdd))*Sud+Pud)} either way, so its value today is
-       $${money(Math.abs((Pud-Pdd)/(Sud-Sdd))*Sud+Pud)} &divide; ${d2(1+r)} =
-       $${money((Math.abs((Pud-Pdd)/(Sud-Sdd))*Sud+Pud)/(1+r))}.`,
-      `Subtracting the cost of the shares,
-       ${d4(Math.abs((Pud-Pdd)/(Sud-Sdd)))} &times; $${money(Sd)} =
-       $${money(Math.abs((Pud-Pdd)/(Sud-Sdd))*Sd)}, leaves
-       <span class="ans">$${money(PdHold)}</span> for the put.`,
-      `<span class="lbl">c.</span> Exercising at that node means selling the stock for
-       $${money(X)} when it is worth $${money(Sd)}:`,
+       = ${d4(Hd)}`,
+      `Hold ${d4(aHd)} shares together with one put. The portfolio is worth $${money(certD)} either
+       way, so its value today is $${money(certD)} &divide; ${d2(1+r)} = $${money(certD/(1+r))}.
+       Subtracting the cost of the shares, ${d4(aHd)} &times; $${money(Sd)} = $${money(aHd*Sd)},
+       leaves <span class="ans">$${money(PdHold)}</span>.`,
+      `Exercising at that node instead means selling the stock for $${money(X)} when it is worth
+       $${money(Sd)}:`,
       `$${money(X)} &minus; $${money(Sd)} = <span class="ans">$${money(PdEx)}</span>`,
-      `<span class="lbl">d.</span> So at the down node the choice is $${money(PdHold)} from holding
+      `<span class="lbl">d.</span> So at node <b>d</b> the choice is $${money(PdHold)} from holding
        against $${money(PdEx)} from exercising. Exercising wins, and the value at that node is
        $${money(PdEx)} &mdash; <b>this is the number that goes into the next step</b>, not the
        holding value.`,
@@ -669,18 +747,18 @@ function americanPut(){
       `H = ($${money(Pu)} &minus; $${money(PdEx)}) &divide; ($${money(Su)} &minus; $${money(Sd)}) =
        ${d4((Pu-PdEx)/(Su-Sd))}, which gives
        P = <span class="ans">$${money(Pamer)}</span>`,
-      `Exercising today would pay $${money(X)} &minus; $${money(S0)} = $0.00, which is less than
-       $${money(Pamer)}, so today you hold.`,
-      `<span class="lbl">e.</span> A European put cannot be exercised early, so the down node keeps
+      `Check today&rsquo;s node too: exercising now would pay $${money(X)} &minus; $${money(S0)} =
+       $${money(X-S0)}, which is less than $${money(Pamer)}, so today you hold.`,
+      `<span class="lbl">e.</span> A European put cannot be exercised early, so node <b>d</b> keeps
        its holding value of $${money(PdHold)} instead. Rolling back with P<sub>u</sub> =
        $${money(Pu)} and P<sub>d</sub> = $${money(PdHold)}:`,
       `P = <span class="ans">$${money(Peuro)}</span>`,
       `<span class="lbl">f.</span> The difference is what the right to exercise early is worth:`,
       `$${money(Pamer)} &minus; $${money(Peuro)} = <span class="ans">$${money(prem)}</span>`,
-      `The two puts sit on the same tree with the same strike and the same expiry. The only thing
-       that separates them is the check at each node, and that check is worth $${money(prem)}. It is
-       also why the binomial model earns its keep: Black-Scholes, which is a single formula for the
-       value at expiration, has no way to represent a decision taken partway through.`
+      `The two puts sit on the same tree with the same exercise price and the same expiry. The only
+       thing that separates them is the check at each node, and that check is worth $${money(prem)}.
+       It is also why the binomial model earns its keep: Black-Scholes is a single formula built on
+       the value at expiration and has no way to represent a decision taken partway through.`
     ]
   };
 },
@@ -844,25 +922,33 @@ function blackScholes(){
     ]
   };
 },
-/* 9 — option concepts, multiple choice -------------------------------- */
+/* 9 — payoff and profit, multiple choice ------------------------------ */
+/* The holder/writer framing is drawn fresh each time, so "New numbers" gives a
+   different variant of the same idea. The four payoff expressions are the SAME four
+   choices in parts a and b -- call and put, holder and writer -- so no choice can be
+   eliminated by logic alone and the student has to read whose side it is.
+   Written as Max(0, .) and -Max(0, .), the instructor's notation. The min() form is
+   deliberately not used anywhere: it confuses students. */
 function optionConcepts(){
-  const a = shuffle([
-    ['max(0, S<sub>T</sub> &minus; X)', true],
-    ['min(0, S<sub>T</sub> &minus; X)', false],
-    ['max(0, X &minus; S<sub>T</sub>)', false],
-    ['min(0, X &minus; S<sub>T</sub>)', false]
-  ]);
-  const b = shuffle([
-    ['max(0, X &minus; S<sub>T</sub>)', true],
-    ['max(0, S<sub>T</sub> &minus; X)', false],
-    ['min(0, X &minus; S<sub>T</sub>)', false],
-    ['min(0, S<sub>T</sub> &minus; X)', false]
-  ]);
+  const FORMS = [
+    ['Max(0, S<sub>T</sub> &minus; X)',          'callHolder'],
+    ['&minus;Max(0, S<sub>T</sub> &minus; X)',   'callWriter'],
+    ['Max(0, X &minus; S<sub>T</sub>)',          'putHolder'],
+    ['&minus;Max(0, X &minus; S<sub>T</sub>)',   'putWriter']
+  ];
+  const aHold = pick([true,false]);          // part a: call, to the holder or the writer
+  const bHold = pick([true,false]);          // part b: put, to the holder or the writer
+  const cBuy  = pick([true,false]);          // part c: profit, buyer or writer
+  const eCall = pick([true,false]);          // part e: break-even, call or put
+  const aKey = aHold ? 'callHolder' : 'callWriter';
+  const bKey = bHold ? 'putHolder'  : 'putWriter';
+  const a = shuffle(FORMS.map(f=>[f[0], f[1]===aKey]));
+  const b = shuffle(FORMS.map(f=>[f[0], f[1]===bKey]));
   const c = shuffle([
-    ['the dividend yield', true],
-    ['the stock price', false],
-    ['the time to maturity', false],
-    ['the volatility', false]
+    ['the payoff minus the premium paid',      cBuy],
+    ['the payoff plus the premium received',   !cBuy],
+    ['the payoff minus the exercise price',    false],
+    ['the premium minus the exercise price',   false]
   ]);
   const d = shuffle([
     ['exercise the option', true],
@@ -871,99 +957,126 @@ function optionConcepts(){
     ['sell the option for less than the payoff', false]
   ]);
   const e = shuffle([
-    ['the holder may exercise it early, whenever that is worth more than holding it', true],
-    ['it always has a longer time to expiration', false],
-    ['its exercise price is adjusted over the life of the contract', false],
-    ['it can be written only on stocks that pay no dividend', false]
+    ['the exercise price plus the premium',   eCall],
+    ['the exercise price minus the premium',  !eCall],
+    ['the exercise price',                    false],
+    ['the stock price on the day the option was bought', false]
   ]);
-  const f = shuffle([
-    ['approaches the Black-Scholes value', true],
-    ['approaches the option&rsquo;s intrinsic value', false],
-    ['rises without limit', false],
-    ['becomes more sensitive to the probability of an up move', false]
-  ]);
+  const who  = aHold ? 'holder' : 'writer';
+  const who2 = bHold ? 'holder' : 'writer';
   return {
-    tag:'Option concepts',
-    stem:`Six short questions on options. There is nothing to calculate here &mdash; reason each one
-          through.`,
+    tag:'Payoff and profit in words',
+    stem:`Five short questions on option payoff and profit. There is nothing to calculate here
+          &mdash; reason each one through. X is the exercise price, S<sub>T</sub> is the stock price
+          at expiration, and <b>read carefully whose side of the contract each question is asking
+          about</b>.`,
     parts:[
-      {key:'a', ask:'At expiration the value of a call option is ______, where X is the strike price and S&#8348; is the stock price at expiration.',
+      {key:'a', ask:`At expiration, the value of a call option to the option <b>${who}</b> is ______.`,
        type:'mc', options:a.map(o=>o[0]), ansIdx:a.findIndex(o=>o[1])},
-      {key:'b', ask:'At expiration the value of a put option is ______.',
+      {key:'b', ask:`At expiration, the value of a put option to the option <b>${who2}</b> is ______.`,
        type:'mc', options:b.map(o=>o[0]), ansIdx:b.findIndex(o=>o[1])},
-      {key:'c', ask:'The value of a call option increases with all of the following except ______.',
+      {key:'c', ask:`The profit to the option <b>${cBuy?'buyer':'writer'}</b> is ______.`,
        type:'mc', options:c.map(o=>o[0]), ansIdx:c.findIndex(o=>o[1])},
-      {key:'d', ask:'If the payoff is positive and the profit is negative, you will ______.',
+      {key:'d', ask:'If the payoff on an option you hold is positive and the profit is negative, you will ______.',
        type:'mc', options:d.map(o=>o[0]), ansIdx:d.findIndex(o=>o[1])},
-      {key:'e', ask:'An American option is worth at least as much as an otherwise identical European option, because ______.',
-       type:'mc', options:e.map(o=>o[0]), ansIdx:e.findIndex(o=>o[1])},
-      {key:'f', ask:'As a binomial tree is divided into more and shorter periods, the value it gives for a European call ______.',
-       type:'mc', options:f.map(o=>o[0]), ansIdx:f.findIndex(o=>o[1])}
+      {key:'e', ask:`The break-even stock price for the buyer of a <b>${eCall?'call':'put'}</b> is ______.`,
+       type:'mc', options:e.map(o=>o[0]), ansIdx:e.findIndex(o=>o[1])}
     ],
     explain:[
-      `<span class="lbl">a.</span> <span class="ans">max(0, S<sub>T</sub> &minus; X).</span> A call
-       is the right, not the obligation, to buy at X. If the stock is above X you buy at X and sell
-       at S<sub>T</sub>; if it is below, you walk away. The max(0, &middot;) is what makes the
-       payoff one-sided, and it is the source of everything distinctive about options.`,
-      `<span class="lbl">b.</span> <span class="ans">max(0, X &minus; S<sub>T</sub>).</span> A put
-       is the right to sell at X, so it is worth having only when the stock is below X.`,
-      `<span class="lbl">c.</span> <span class="ans">The dividend yield.</span> Dividends paid to
-       shareholders lower the stock price without compensating the option holder, who does not own
-       the shares. Everything else on the list raises a call&rsquo;s value: a higher stock price,
-       more time, and more volatility all improve the upside without worsening the capped downside.`,
+      `<span class="lbl">a.</span> <span class="ans">${aHold
+        ? 'Max(0, S<sub>T</sub> &minus; X).</span> A call gives its holder the right, not the obligation, to buy at X. If the stock is above X you buy at X and sell at S<sub>T</sub>; if it is below, you walk away, so the value is floored at zero.'
+        : '&minus;Max(0, S<sub>T</sub> &minus; X).</span> The writer is on the other side of exactly that contract. Whatever the holder collects, the writer pays, so the writer&rsquo;s value is the holder&rsquo;s with a minus sign in front &mdash; never positive, and with no lower bound, because a share price has no ceiling.'}`,
+      `<span class="lbl">b.</span> <span class="ans">${bHold
+        ? 'Max(0, X &minus; S<sub>T</sub>).</span> A put gives its holder the right to sell at X, so it is worth having only when the stock is below X.'
+        : '&minus;Max(0, X &minus; S<sub>T</sub>).</span> Again the writer simply pays what the holder collects. This one <i>is</i> bounded: the worst case is the stock at zero, where the writer loses X.'}`,
+      `The pattern worth memorising is that there is only one payoff formula per contract, and the
+       two sides read it with opposite signs. Writing out the holder&rsquo;s Max(0, &middot;) first
+       and then putting a minus in front of it is more reliable than trying to remember four
+       separate expressions.`,
+      `<span class="lbl">c.</span> <span class="ans">${cBuy
+        ? 'The payoff minus the premium paid.</span> The buyer hands over the premium at the start, so it comes off whatever the option eventually pays.'
+        : 'The payoff plus the premium received.</span> The writer collects the premium at the start. Since the writer&rsquo;s payoff is already negative or zero, adding the premium is what gives the writer a profit when the option expires worthless.'}`,
       `<span class="lbl">d.</span> <span class="ans">Exercise the option.</span> The premium you paid
        is sunk and cannot be recovered by refusing to exercise. If exercising brings in something
        positive, take it &mdash; a smaller loss beats a larger one. This is precisely why payoff and
        profit have to be kept apart: the exercise decision depends only on the payoff.`,
-      `<span class="lbl">e.</span> <span class="ans">The holder may exercise it early, whenever that
-       is worth more than holding it.</span> The two contracts are identical in every other respect,
-       so the American option simply carries an extra right. A right can be left unused and never
-       has a negative value, so the American option cannot be worth less. The gap between the two is
-       the early-exercise premium.`,
-      `<span class="lbl">f.</span> <span class="ans">Approaches the Black-Scholes value.</span>
-       Black-Scholes is the limit of the binomial model as the periods become more numerous and
-       shorter. The two are not rival models of a European option; they are the same idea at
-       different levels of detail. The last choice is the opposite of the truth &mdash; the
-       probability of an up move never enters a binomial valuation at all.`
+      `<span class="lbl">e.</span> <span class="ans">${eCall
+        ? 'The exercise price plus the premium.</span> A call buyer needs the stock above X by enough to cover what the option cost.'
+        : 'The exercise price minus the premium.</span> A put buyer needs the stock below X by enough to cover what the option cost.'}`,
+      `The buyer and the writer share that break-even price. One side&rsquo;s gain is the
+       other&rsquo;s loss at every stock price, so the two profit lines are mirror images and they
+       cross zero together.`
     ]
   };
 },
-/* 10 — options, true or false ---------------------------------------- */
+/* 10 — the six drivers of option value, and general intuition --------- */
+/* Two statements are always drawn from the DRIVERS pool and two from GENERAL, so the
+   six drivers get practised on every reroll rather than only sometimes. The binomial
+   probability statement and the tree-approaches-Black-Scholes statement were removed
+   on 7 Dec 2026: neither topic is covered in class. */
 function optionTrueFalse(){
-  const POOL = [
-    ['The most a buyer of a call option can lose is the premium paid.', true,
-     'True. The option is a right and not an obligation, so the worst case is walking away and losing what you paid. This capped downside is the whole appeal of buying options.'],
-    ['The most a writer of a call option can lose is the premium received.', false,
-     'False, and the asymmetry matters. There is no ceiling on a share price, so the writer’s obligation to deliver at the strike has no bound. The premium is the writer’s maximum <i>gain</i>, not the maximum loss.'],
-    ['An option’s time value is at its largest immediately before expiration.', false,
-     'False. It is the reverse: time value decays to zero at expiration, since there is no time left for the stock to move. At expiry an option is worth exactly its intrinsic value.'],
-    ['Greater volatility in the underlying stock raises the value of both calls and puts.', true,
-     'True. The payoff is one-sided, so a wider range of outcomes improves the favourable tail without worsening the unfavourable one — the holder simply walks away from bad outcomes.'],
-    ['In the binomial model, the probability that the stock rises is needed to value the option.', false,
-     'False, and it is one of the most surprising results in finance. The option is valued by building a riskless hedge portfolio, and the hedge works whichever way the stock moves, so the probability never enters.'],
-    ['The hedge ratio of a put option is negative.', true,
-     'True. A put gains value when the stock falls, so its value moves opposite to the stock. That is why the hedge is built by holding shares and puts together rather than one against the other.'],
-    ['A call option always trades at or above its intrinsic value before expiration.', true,
-     'True. Time value is never negative, because the right to wait can only help. If a call ever traded below intrinsic value you could buy it, exercise immediately and pocket the difference.'],
-    ['Raising the exercise price raises the value of a call option.', false,
-     'False. A higher strike means paying more for the same shares, so the call is worth less. It works the other way for a put, which benefits from a higher price at which to sell.'],
-    ['One equity option contract in the United States normally covers 100 shares.', true,
-     'True, and it is worth remembering when a question asks about a contract rather than a share. A quoted premium of $3 costs $300 for one contract.'],
-    ['A call buyer and a call writer break even at the same stock price.', true,
-     'True. The writer’s profit is the buyer’s loss at every stock price, so the two profit lines are mirror images and they cross zero at the same point, the strike plus the premium.'],
-    ['An American put can be worth more than an otherwise identical European put.', true,
-     'True. The American put carries the extra right to exercise at any node, and that right is sometimes worth using — most often when the put is deep in the money. The difference in value is the early-exercise premium.'],
-    ['The Black-Scholes formula can be used to value an American put.', false,
-     'False. Black-Scholes prices European options only. It is a single formula built on the value at expiration and has no way to represent a decision taken partway through, which is exactly what early exercise is. Price an American option on a tree instead.'],
-    ['As a binomial tree is divided into more and shorter periods, the value it gives for a European call settles towards the Black-Scholes value.', true,
-     'True. Black-Scholes is the limiting case of the binomial model. The two are the same idea at different levels of detail, not competing models.'],
-    ['Exercising an American put early can be worthwhile even when the put is out of the money.', false,
-     'False. Exercising a put means selling the stock for X when it is worth S, which brings in X − S. Out of the money that is negative, so exercising would destroy value. Early exercise is only ever a question when the option is in the money.']
+  const DRIVERS = [
+    ['An increase in the stock price raises the value of a call and lowers the value of a put.', true,
+     'True. A call gets the right to buy at a fixed X, so a higher stock price is worth more to it; a put gets the right to sell at a fixed X, so a higher stock price is worth less.', 'stockPrice'],
+    ['An increase in the exercise price raises the value of a call.', false,
+     'False. A higher exercise price means paying more for the same shares, so the call is worth less. The exercise price works the opposite way for a put.', 'exercisePrice'],
+    ['An increase in the exercise price raises the value of a put.', true,
+     'True. The put is the right to sell at X, and a higher price to sell at is worth more.', 'exercisePrice'],
+    ['An increase in volatility raises the value of both a call and a put.', true,
+     'True, and it is the one driver that pushes both the same way. The payoff is one-sided, so a wider range of outcomes improves the favourable tail without worsening the unfavourable one — the holder simply walks away from bad outcomes.', 'volatility'],
+    ['A longer time to expiration lowers the value of a call.', false,
+     'False. More time means more opportunity for the stock to move in your favour, and the downside stays capped at the premium, so a longer-dated call is worth more.', 'time'],
+    ['An increase in the risk-free interest rate raises the value of a call and lowers the value of a put.', true,
+     'True. A call holder pays the exercise price only later, and a higher rate makes that deferred payment cheaper in present-value terms. A put holder receives X later, which a higher rate makes less valuable.', 'intRate'],
+    ['A higher dividend yield on the stock raises the value of a call.', false,
+     'False. Dividends transfer value to shareholders, and an option holder is not one of them. The stock price drops on the ex-dividend date with no compensation to the call, so a higher dividend yield lowers the call.', 'dividend'],
+    ['A higher dividend yield on the stock raises the value of a put.', true,
+     'True, for the same reason that it lowers a call: dividends pull the stock price down, and a put gains when the stock falls.', 'dividend'],
+    ['Of the six inputs to an option’s value, volatility is the one that cannot simply be observed.', true,
+     'True. The stock price, exercise price, time to expiration, interest rate and dividend yield can all be read off. Volatility has to be estimated, which is why it is the input traders argue about.', 'observable']
   ];
+  const GENERAL = [
+    ['The most a buyer of a call option can lose is the premium paid.', true,
+     'True. The option is a right and not an obligation, so the worst case is walking away and losing what you paid. This capped downside is the whole appeal of buying options.', 'maxLoss'],
+    ['The most a writer of a call option can lose is the premium received.', false,
+     'False, and the asymmetry matters. There is no ceiling on a share price, so the writer’s obligation to deliver at the exercise price has no bound. The premium is the writer’s maximum <i>gain</i>, not the maximum loss.', 'writerLoss'],
+    ['The most a writer of a put option can lose is unlimited.', false,
+     'False. A put writer’s loss is bounded, because a share price cannot fall below zero: the worst case is buying at X something worth nothing, a loss of X less the premium collected. It is the <i>call</i> writer whose loss is unbounded.', 'writerLoss'],
+    ['The payoff to the writer of a put option can never be positive.', true,
+     'True. The writer’s payoff is &minus;Max(0, X &minus; S<sub>T</sub>), which is zero when the option expires worthless and negative otherwise. The writer’s profit can certainly be positive — that is the premium’s job — but the payoff cannot be.', 'writerPayoff'],
+    ['An option’s time value is at its largest immediately before expiration.', false,
+     'False. It is the reverse: time value decays to zero at expiration, since there is no time left for the stock to move.', 'timeValue'],
+    ['At expiration an option is worth exactly its intrinsic value.', true,
+     'True. Time value is payment for what might still happen, and at expiration nothing more can happen. What is left is the payoff itself.', 'timeValue'],
+    ['A call option always trades at or above its intrinsic value before expiration.', true,
+     'True. Time value is never negative, because the right to wait can only help. If a call ever traded below intrinsic value you could buy it, exercise immediately and pocket the difference.', 'intrinsic'],
+    ['One equity option contract in the United States normally covers 100 shares.', true,
+     'True, and it is worth remembering when a question asks about a contract rather than a share. A quoted premium of $3 costs $300 for one contract.', 'contract'],
+    ['A call buyer and a call writer break even at the same stock price.', true,
+     'True. The writer’s profit is the buyer’s loss at every stock price, so the two profit lines are mirror images and they cross zero at the same point, the exercise price plus the premium.', 'breakEven'],
+    ['The hedge ratio of a put option is negative.', true,
+     'True. A put gains value when the stock falls, so its value moves opposite to the stock. That is why the hedge is built by holding shares and puts together rather than one against the other.', 'hedgeRatio'],
+    ['An American put can be worth more than an otherwise identical European put.', true,
+     'True. The American put carries the extra right to exercise at any node, and that right is sometimes worth using — most often when the put is deep in the money. The difference in value is the early-exercise premium.', 'american'],
+    ['The Black-Scholes formula can be used to value an American put.', false,
+     'False. Black-Scholes prices European options only. It is built on the value at expiration and has no way to represent a decision taken partway through, which is exactly what early exercise is. Price an American option on a tree instead.', 'american'],
+    ['Exercising an American put early can be worthwhile even when the put is out of the money.', false,
+     'False. Exercising a put means selling the stock for X when it is worth S, which brings in X − S. Out of the money that is negative, so exercising would destroy value. Early exercise is only ever a question when the option is in the money.', 'american']
+  ];
+  /* Two statements per pool, and never two from the same mechanism group: several
+     statements are exact mirrors (dividends raise a put / lower a call), so drawing
+     both would let a student deduce one from the other and the item would stop
+     measuring understanding. */
+  const two = pool => {
+    const q = [...pool].sort(()=>Math.random()-0.5);
+    const first = q[0];
+    const second = q.find(x => x[3] !== first[3]);
+    return [first, second];
+  };
   let sel;
   do {
-    sel = [...POOL].sort(()=>Math.random()-0.5).slice(0,4);
-  } while (!(sel.some(s=>s[1]) && sel.some(s=>!s[1])));
+    sel = shuffle([...two(DRIVERS), ...two(GENERAL)]);
+  } while (!(sel.every(Boolean) && sel.some(s=>s[1]) && sel.some(s=>!s[1])));
   const roman = ['I','II','III','IV'];
   return {
     tag:'Options, true or false',
@@ -1022,20 +1135,28 @@ function oneStep(Snow, Sup, Sdn, Vup, Vdn, r){
   return H*Snow - certain/(1+r);
 }
 
-/* Concept checks: one per numeric problem, indexed to match PROBLEMS. */
+/* Concept checks: one per numeric problem, indexed to match PROBLEMS.
+   An entry may be a function, which is called afresh on every reroll -- used where
+   the check should alternate between a call and a put so that "New numbers" gives a
+   genuinely different question rather than the same one again. */
 const CONCEPTS = [
   { ask:'Can the payoff on a long option position ever be negative?',
     yesLabel:'Yes', noLabel:'No', ansYes:false,
-    why:'No. The holder can always decline to exercise, so the payoff is floored at zero. The profit can certainly be negative, because the premium is already spent — which is exactly why the two are worth keeping apart in your head.' },
-  { ask:'Do the buyer and the writer of the same call break even at the same stock price?',
-    yesLabel:'Yes', noLabel:'No', ansYes:true,
-    why:'Yes. Every dollar the buyer makes is a dollar the writer loses, so the two profit lines are mirror images and they cross zero at the same stock price. Writing an option is not a different bet with a different break-even; it is the opposite side of the same bet.' },
+    why:'No. The holder can always decline to exercise, so the payoff is floored at zero. The profit can certainly be negative, because the premium is already spent — which is exactly why the two are worth keeping apart in your head. The <i>writer</i> is the one whose payoff cannot be positive.' },
+  () => pick([
+    { ask:'Is there any limit to what the writer of a call option could lose?',
+      yesLabel:'Yes', noLabel:'No', ansYes:false,
+      why:'No. There is no ceiling on a share price, so there is no bound on what the writer may have to deliver at the exercise price. Writing uncovered calls is the one position in this unit with a genuinely unlimited loss.' },
+    { ask:'Is there any limit to what the writer of a put option could lose?',
+      yesLabel:'Yes', noLabel:'No', ansYes:true,
+      why:'Yes. A share price cannot fall below zero, so the worst case is buying at X something worth nothing: a loss of X less the premium collected. That is a large loss but a bounded one, unlike the call writer’s.' }
+  ]),
   { ask:'At the moment of expiration, is an option’s time value zero?',
     yesLabel:'Yes', noLabel:'No', ansYes:true,
     why:'Yes. Time value is payment for what might still happen; at expiration nothing more can happen, so the option is worth precisely its intrinsic value. The decay is not linear — it accelerates as expiry approaches.' },
-  { ask:'Did the probability of an up move appear anywhere in this valuation?',
-    yesLabel:'Yes', noLabel:'No', ansYes:false,
-    why:'No, and that is the remarkable part. The hedge portfolio pays the same amount whichever way the stock goes, so its value does not depend on how likely each move is. Two assets that can be combined into a riskless position must be priced consistently with one another, whatever anyone believes about the odds.' },
+  { ask:'Does the perfectly hedged portfolio earn the risk-free rate?',
+    yesLabel:'Yes', noLabel:'No', ansYes:true,
+    why:'Yes, and that is the whole engine of the method. The portfolio pays the same amount whichever way the stock moves, so it carries no risk, so it must return the risk-free rate — if it returned more or less, there would be a riskless profit to be had. Setting its cost equal to the present value of its certain payoff is what pins down the option price.' },
   { ask:'Is the hedge ratio of a put negative?',
     yesLabel:'Yes', noLabel:'No', ansYes:true,
     why:'Yes. A put gains when the stock loses, so its value moves in the opposite direction. That sign is why the perfect hedge holds shares and puts together, whereas the call hedge holds shares against a written call.' },
@@ -1064,7 +1185,8 @@ function parseNum(s){
 function build(i){
   const p = PROBLEMS[i]();
   if(CONCEPTS[i]){
-    const c = CONCEPTS[i];
+    /* a concept entry may be a function, redrawn on every reroll (see CONCEPTS) */
+    const c = typeof CONCEPTS[i] === 'function' ? CONCEPTS[i]() : CONCEPTS[i];
     p.parts = p.parts.concat([{ key:'concept', concept:true, type:'yesno',
                                 ask:c.ask, yesLabel:c.yesLabel, noLabel:c.noLabel,
                                 ansYes:c.ansYes }]);
